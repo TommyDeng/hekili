@@ -187,8 +187,8 @@ describe("Forever Hunter tweaks (personal fork)", function()
             dropTarget()
             recsAt(25)
             local recs = recsAt(25)
-            -- only the precombat list's pet and buff lines may come before it
-            local pre = { call_pet = true, revive_pet = true, hunters_mark = true, aspect_of_the_hawk = true }
+            -- only the precombat list's pet and buff lines may come before it (no mark: nothing to mark)
+            local pre = { call_pet = true, revive_pet = true, aspect_of_the_hawk = true }
             local at
             for i, a in ipairs(recs) do
                 if a == "out_of_combat" then

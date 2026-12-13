@@ -768,7 +768,7 @@ spec:RegisterAbilities({
     out_of_combat = {
         name = "退出战斗",
         cast = 0,
-        cooldown = 0,
+        cooldown = 3600, -- never cast, so never on cooldown in game: only the forecast's later icons skip it
         gcd = "off",
         texture = "Interface\\AddOns\\Hekili_Hunter\\Textures\\OutOfCombat",
         known = function()
@@ -825,6 +825,14 @@ spec:RegisterAbilities({
 
         startsCombat = false,
         known = knows(HUNTERS_MARK),
+        -- hunter-tweaks: out of combat with the marker on, a mark needs an enemy targeted (the engine's lines assume
+        -- one; with none, the marker shows instead). In combat, and with the marker off, as before.
+        usable = function()
+            if time > 0 or not settings.ooc_marker then
+                return true
+            end
+            return target.exists and not target.is_dead and not target.is_friendly, "no enemy targeted"
+        end,
 
         now = applies("hunters_mark", true),
         handler = applies("hunters_mark", true),
