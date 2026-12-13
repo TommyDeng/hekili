@@ -52,8 +52,20 @@ return {
     -- silent without it) at or below 35%, each the def-int-beyond-wowsims review's default and a per-spec setting,
     -- shown in the Defensives display only while the player's health is read (rule 23). The Healthstone and healing
     -- potion lines come from the shared settings (rule 25).
+    -- hunter-tweaks (personal fork, not wowsims): melee inside 5 yd, where the shots cannot fire, and Concussive Shot
+    -- on a target running at us (Hunter.lua's target_chasing); each behind its own setting (Hunter.lua, "Tweaks").
     extra = {
         { first = true, line = "deterrence,use_off_gcd=1,if=health.known&health.pct<=settings.deterrence_health" },
+        { before = "hunters_mark", line = "raptor_strike,use_off_gcd=1,if=settings.melee_when_close&target.maxR<=5" },
+        { before = "hunters_mark", line = "mongoose_bite,if=settings.melee_when_close&target.maxR<=5" },
+        {
+            before = "hunters_mark",
+            line = "wing_clip,if=settings.melee_when_close&target.maxR<=5&!debuff.wing_clip.up",
+        },
+        {
+            before = "hunters_mark",
+            line = "concussive_shot,if=settings.slow_chasers&target_chasing&target.outside8&!debuff.concussive_shot.up",
+        },
     },
     settings = {
         deterrence_health = { default = 35, desc = "player health threshold, percent" },

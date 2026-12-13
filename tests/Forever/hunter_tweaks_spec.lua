@@ -1,0 +1,169 @@
+-- tests/Forever/hunter_tweaks_spec.lua: the personal fork's Hunter additions (branch hunter-tweaks), through the real
+-- engine on the Beast Mastery Turret pack: Serpent Sting's immunity memory, the melee lines inside 5 yd, and
+-- Concussive Shot on a target running at us.
+local ld = require("Forever.helpers.load_druid")
+local headless = require("Game.harness.headless")
+
+local FILE = "src/Hekili_Hunter/Hunter.lua"
+local IMMUNE_NPC, OTHER_NPC = 12345, 777
+local function guidOf(npc)
+    return ("Creature-0-1-2-3-%d-00000ABCDE"):format(npc)
+end
+
+local function idsOf(a)
+    local ids = { a.id }
+    local copy = a.copy
+    if type(copy) == "number" then
+        ids[#ids + 1] = copy
+    elseif type(copy) == "table" then
+        for _, id in ipairs(copy) do
+            ids[#ids + 1] = id
+        end
+    end
+    return ids
+end
+
+local function character()
+    local w = ld.load(nil, FILE, "HUNTER")
+    local known = {}
+    for _, a in pairs(w.abilities) do
+        for _, id in ipairs(idsOf(a)) do
+            known[#known + 1] = id
+        end
+    end
+    return {
+        class = "HUNTER",
+        classID = 3,
+        specID = 1484,
+        level = 60,
+        known = known,
+        talents = {},
+        power = { type = 0, token = "MANA", max = 5000, value = 5000 },
+        speed = { 3.5 },
+    }
+end
+
+describe("Forever Hunter tweaks (personal fork)", function()
+    local H, t
+
+    -- the recommendations' action names after one cycle at the target's distance `d`
+    local function recsAt(d)
+        H.ctl.distance.target = d
+        for _ = 1, 4 do -- the engine may spread one recommendation pass over several updates
+            t = t + 0.05
+            assert.is_true(headless.cycle(H, t))
+        end
+        local out = {}
+        for i, r in ipairs(H.Hekili.Engine.Output.Primary.recs) do
+            out[i] = r.actionName
+        end
+        return out
+    end
+    local function has(list, name)
+        for _, v in ipairs(list) do
+            if v == name then
+                return true
+            end
+        end
+        return false
+    end
+    local function fireImmune(npc, spellID)
+        local hooks = H.Hekili.Class.hooks.COMBAT_LOG_EVENT_UNFILTERED
+        for _, hook in ipairs(hooks) do
+            hook(t, "SPELL_MISSED", false, H.Hekili.State.GUID, "", 0, 0, guidOf(npc), "Fire Elemental", 0, 0, spellID, "", 8, "IMMUNE")
+        end
+        H.Hekili:ForceUpdate("SPELL_MISSED") -- as the engine does for our refused ability (Events.lua)
+    end
+
+    before_each(function()
+        H = headless.new({ character = character(), pack = "Beast Mastery Turret (wowsims.com)" })
+        H.ctl.exists.pet = true -- no Call Pet in the way
+        H.ctl.level.target, H.ctl.distance.target = 60, 25
+        H.ctl.guid.target = guidOf(IMMUNE_NPC)
+        H.Fire("PLAYER_TARGET_CHANGED")
+        H.ctl.combat = true
+        H.Fire("PLAYER_REGEN_DISABLED")
+        assert.is_true(H.Hekili.Engine.Subscribe("Primary", function() end))
+        t = H.ctl.now
+    end)
+
+    it("loads without errors", function()
+        assert.are.same({}, H.loadErrors)
+    end)
+
+    describe("Serpent Sting immunity", function()
+        it("stops recommending Serpent Sting at a creature it was immune on, and only there", function()
+            assert.is_true(has(recsAt(25), "serpent_sting"))
+            fireImmune(IMMUNE_NPC, 13555) -- a higher rank: every rank counts
+            assert.is_false(has(recsAt(25), "serpent_sting"))
+            assert.is_false((H.Hekili.State:IsUsable("serpent_sting")))
+            -- another creature: still recommended
+            H.ctl.guid.target = guidOf(OTHER_NPC)
+            H.Fire("PLAYER_TARGET_CHANGED")
+            recsAt(25) -- the new target's first range poll
+            assert.is_true(has(recsAt(25), "serpent_sting"))
+            assert.are.same({}, H.errors)
+        end)
+
+        it("ignores another spell's immunity and another caster's", function()
+            fireImmune(IMMUNE_NPC, 3044) -- Arcane Shot
+            local hooks = H.Hekili.Class.hooks.COMBAT_LOG_EVENT_UNFILTERED
+            for _, hook in ipairs(hooks) do
+                hook(t, "SPELL_MISSED", false, "Player-99", "", 0, 0, guidOf(IMMUNE_NPC), "", 0, 0, 1978, "", 8, "IMMUNE")
+                hook(t, "SPELL_MISSED", false, H.Hekili.State.GUID, "", 0, 0, guidOf(IMMUNE_NPC), "", 0, 0, 1978, "", 8, "DODGE")
+            end
+            assert.is_true(has(recsAt(25), "serpent_sting"))
+        end)
+
+        it("recommends it again with the setting off", function()
+            fireImmune(IMMUNE_NPC, 1978)
+            assert.is_false(has(recsAt(25), "serpent_sting"))
+            H.Hekili.State.settings.remember_sting_immune = false
+            local spec = H.Hekili.DB and H.Hekili.DB.profile and H.Hekili.DB.profile.specs
+            for _, s in pairs(spec or {}) do
+                if type(s) == "table" and s.settings then
+                    s.settings.remember_sting_immune = false
+                end
+            end
+            assert.is_true(has(recsAt(25), "serpent_sting"))
+        end)
+    end)
+
+    describe("melee inside 5 yd", function()
+        it("recommends Raptor Strike or Wing Clip first within 5 yd, and none at range", function()
+            local close = recsAt(3)
+            assert.is_true(close[1] == "raptor_strike" or close[1] == "wing_clip", tostring(close[1]))
+            local far = recsAt(25)
+            assert.is_false(has(far, "raptor_strike") or has(far, "wing_clip") or has(far, "mongoose_bite"))
+            assert.are.same({}, H.errors)
+        end)
+    end)
+
+    describe("Concussive Shot on a charging target", function()
+        local function charge(targetOfTarget)
+            H.ctl.unitIs.targettarget = targetOfTarget
+            local last
+            for _, d in ipairs({ 30, 30, 24, 24, 18 }) do
+                last = recsAt(d)
+            end
+            return last
+        end
+
+        it("recommends it when the target closes in on us", function()
+            local recs = charge("player")
+            assert.are.equal("concussive_shot", recs[1])
+            assert.are.same({}, H.errors)
+        end)
+
+        it("does not when the target chases someone else, or stands still", function()
+            assert.is_false(has(charge("pet"), "concussive_shot"))
+        end)
+
+        it("does not when the target stands still, or the range jitters at a bracket's edge", function()
+            H.ctl.unitIs.targettarget = "player"
+            for _, d in ipairs({ 20, 20, 20, 24, 18, 24, 18, 24 }) do
+                assert.is_false(has(recsAt(d), "concussive_shot"), tostring(d))
+            end
+        end)
+    end)
+end)

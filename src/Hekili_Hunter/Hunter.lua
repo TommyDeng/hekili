@@ -336,6 +336,41 @@ end
 -- so a missed sting keeps the buff in the belief: 15 s of +50% spirit regen while casting the game did not give, ready
 -- while short; the player aura read where plain (not under the Map restriction) corrects it, upgrade with a landed
 -- signal for a sting. A new function each call: an ability's `now` must not be its handler (Families/Now.lua).
+-- hunter-tweaks (personal fork): Serpent Sting immunity memory. The target's auras are unreadable in combat, so a
+-- sting on an immune creature (many elementals, some mechanicals) left no debuff in the belief and was recommended
+-- again at every reset. Our synthesized SPELL_MISSED row with IMMUNE names the creature; its NPC ID is remembered in
+-- the saved variables (HekiliDB global, so it survives a reload) and Serpent Sting is unusable at that creature.
+-- `/hekimmune` lists them, `/hekimmune clear` forgets them all, `/hekimmune target` forgets the current target's.
+local STING_IDS = {}
+for _, id in ipairs(SERPENT_STING) do
+    STING_IDS[id] = true
+end
+local immuneLocal = {} -- before the saved variables load (and in the headless tests)
+local function immuneStore()
+    local db = Hekili.DB and Hekili.DB.global
+    if type(db) ~= "table" then
+        return immuneLocal
+    end
+    db.hunterStingImmune = db.hunterStingImmune or {}
+    return db.hunterStingImmune
+end
+local function npcOf(guid)
+    if type(guid) ~= "string" then
+        return nil
+    end
+    local kind = guid:match("^(%a+)%-")
+    if kind ~= "Creature" and kind ~= "Vehicle" then
+        return nil
+    end
+    return tonumber(guid:match("(%d+)%-%x+$"))
+end
+local function stingImmune(npcid, enabled)
+    if enabled == false or type(npcid) ~= "number" or npcid <= 0 then
+        return false
+    end
+    return immuneStore()[npcid] ~= nil
+end
+
 local function stings()
     return function()
         applyDebuff("target", "serpent_sting")
@@ -427,6 +462,78 @@ local function petOut()
     return UnitExists("pet") == true and not UnitIsDead("pet")
 end
 spec:RegisterStateExpr("pet_out", petOut)
+
+-- hunter-tweaks: learn a Serpent Sting immunity from our IMMUNE row (the synthesized combat log's slot 15).
+spec:RegisterHook("COMBAT_LOG_EVENT_UNFILTERED", function(_, sub, _, src, _, _, _, dst, dstName, _, _, spellID, _, _, miss)
+    if sub ~= "SPELL_MISSED" or miss ~= "IMMUNE" or not STING_IDS[spellID] or src ~= state.GUID then
+        return
+    end
+    local id = npcOf(dst)
+    if id then
+        immuneStore()[id] = (type(dstName) == "string" and dstName ~= "") and dstName or true
+    end
+end)
+
+if type(Hekili.RegisterChatCommand) == "function" then
+    Hekili:RegisterChatCommand("hekimmune", function(input)
+        local store, cmd = immuneStore(), (input or ""):match("^%s*(%S*)")
+        if cmd == "clear" then
+            for k in pairs(store) do
+                store[k] = nil
+            end
+            Hekili:Print("Serpent Sting immunities: all forgotten.")
+        elseif cmd == "target" then
+            local id = npcOf(Facade.UnitGUID("target"))
+            if id and store[id] ~= nil then
+                store[id] = nil
+                Hekili:Print("Serpent Sting immunity forgotten for NPC " .. id .. ".")
+            else
+                Hekili:Print("The target is not remembered as immune (or its identity is hidden).")
+            end
+        else
+            local n = 0
+            for id, name in pairs(store) do
+                n = n + 1
+                Hekili:Print(("NPC %d%s"):format(id, type(name) == "string" and (" (" .. name .. ")") or ""))
+            end
+            Hekili:Print(("Serpent Sting immunities remembered: %d. /hekimmune clear | /hekimmune target"):format(n))
+        end
+    end)
+end
+
+-- hunter-tweaks: the target running at us. The belief's range bracket (LibRangeCheck, about 5 yd steps) of the same
+-- target dropping twice in a row, the latest drop within CHASE_FRESH s, while its target is us (or unknown: a secret
+-- answer). A bracket going back up ends the run (an edge's jitter never counts as two drops).
+local CHASE_FRESH, CHASE_GAP = 1.5, 3
+local chase = { guid = false, lo = nil, drops = 0, at = -math.huge }
+local function sampleChase(t)
+    local guid = Facade.UnitGUID("target") or false
+    if guid ~= chase.guid then
+        chase.guid, chase.lo, chase.drops, chase.at = guid, nil, 0, -math.huge
+    end
+    local lo = Facade.LibRangeCheck:GetRange("target")
+    if type(lo) ~= "number" then
+        return
+    end
+    if chase.lo then
+        if lo < chase.lo then
+            chase.drops = (t - chase.at <= CHASE_GAP) and chase.drops + 1 or 1
+            chase.at = t
+        elseif lo > chase.lo then
+            chase.drops = 0
+        end
+    end
+    chase.lo = lo
+end
+spec:RegisterHook("reset_precast", function()
+    sampleChase(GetTime())
+end)
+spec:RegisterStateExpr("target_chasing", function()
+    if chase.drops < 2 or GetTime() - chase.at > CHASE_FRESH then
+        return false
+    end
+    return Facade.UnitIsUnit("targettarget", "player") ~= false
+end)
 
 -- The Beast Within (1223758, Forever; L1058): while the pet is under our Bestial Wrath we rage too, +10% damage (no
 -- read: the addon models no damage) and every mana cost -50% (DB2: A_DUMMY 10 and -50 on the caster, no class mask;
@@ -525,6 +632,9 @@ spec:RegisterAuras({
         max_stack = 1,
     },
     hunters_mark = { id = 1130, copy = rest(HUNTERS_MARK), duration = 120, max_stack = 1 },
+    -- hunter-tweaks: the target's slows, modelled from our casts (the slow line waits them out)
+    concussive_shot = { id = 5116, duration = 4, max_stack = 1 },
+    wing_clip = { id = 2974, copy = rest(WING_CLIP), duration = 10, max_stack = 1 },
 })
 
 -- Mongoose Bite's window from the plain usability read (the player aura walk may be secret in combat; the Rogue's
@@ -764,6 +874,11 @@ spec:RegisterAbilities({
         startsCombat = true,
         known = knows(SERPENT_STING),
 
+        -- hunter-tweaks: never at a creature the sting was IMMUNE on (stingImmune, below)
+        usable = function()
+            return not stingImmune(target.npcid, settings.remember_sting_immune), "the target is immune to it"
+        end,
+
         now = stings(),
         handler = stings(),
     },
@@ -957,6 +1072,9 @@ spec:RegisterAbilities({
 
         startsCombat = true,
         known = knows(WING_CLIP),
+
+        now = applies("wing_clip", true),
+        handler = applies("wing_clip", true),
     },
 
     -- wowsims's Melee Weave lays it in melee range (its burn on the target is the trap's triggered spell, unmodelled);
@@ -1073,6 +1191,9 @@ spec:RegisterAbilities({
 
         startsCombat = true,
         known = knows({ 5116 }),
+
+        now = applies("concussive_shot", true),
+        handler = applies("concussive_shot", true),
     },
 
     scatter_shot = {
@@ -1390,6 +1511,30 @@ for _, r in ipairs({ { "stoneform", "dwarf" }, { "shatter_curse", "orc" } }) do
     spec:RegisterSetting(r[1] .. "_health", 50, option)
 end
 
+-- hunter-tweaks (personal fork): the three additions' switches, every spec
+local TWEAKS_SECTION = { name = "Tweaks", desc = "Personal additions to the priorities." }
+spec:RegisterSetting("remember_sting_immune", true, {
+    type = "toggle",
+    name = "Remember {spell:1978} Immunities",
+    desc = "After {spell:1978} is immune on a creature, never recommends it there again (saved across reloads). /hekimmune lists them; /hekimmune clear forgets them.",
+    width = "full",
+    section = TWEAKS_SECTION,
+})
+spec:RegisterSetting("melee_when_close", true, {
+    type = "toggle",
+    name = "Melee When the Target Is Close",
+    desc = "Within 5 yards, recommends {spell:2973}, {spell:1495} and {spell:2974}.",
+    width = "full",
+    section = TWEAKS_SECTION,
+})
+spec:RegisterSetting("slow_chasers", true, {
+    type = "toggle",
+    name = "Slow a Charging Target",
+    desc = "When the target runs at you from range, recommends {spell:5116}.",
+    width = "full",
+    section = TWEAKS_SECTION,
+})
+
 -- BEGIN generated settings: `make wowsims-settings` writes these lines from tools/wowsims/settings/hunter.lua
 -- (edit that file, not these lines; tests/Forever/settings_generated_spec.lua)
 local SETTINGS_SECTIONS = {
@@ -1491,8 +1636,8 @@ spec:RegisterPack(
 )
 spec:RegisterPack(
     "Beast Mastery Turret (wowsims.com)",
-    20261209000,
-    [[Hekili:vJ13VrQnq4)wYlPzvJy3nj31KOUvQNARU7uVOQs6RWAWdlUlG5Sn3Q8c)T3XWgWa2jSP9LQtAdhZmFFJ)XmZNiyDWJb(uIccE4Qvx9(1xT6UvRwf4REQec8ljX7j7Whki54VFaisv92VG)cINQ3(yLqa4lU4a)GKLl9I55l0r9ugNq1ihvXYuFQiiYkjYsioW)J)1dp(R)59rAWdZBXoWpLrPqBGGmEMCFF9wvkuV947wMWfW3ar9wkKqQYq3)5)43R3IVUERtaRyl1jMCzAvbAAjTuUuVoO4FY9qCZwCjYJGuiZW1efFMR5LjR3sOuEX3HpShEs6vV9xikY9wYNl(YNEebjvPkL3VC5oMkTksVewoY1fiMysrUjk66BU9kAsYDE4oSGNWYWtesSIXlKELcadoIO2etYYclb1LSKnNH)nKxPox)Ghfi0ZptrYGcLxgVacpWZs8GcsugUk(8eS((nlXCG9n4z8Egf7(2UDjXJqX(g2PquvsIN579QkThmrVLJjBsiEagMso0crdatTzcZ)(v8RVorpOaUieqrmCzLeWKjjCxmDZAT)PajtL6TVGFO48J)NYy1pUrckfRyN0Rp6Ww7MqlvyQHN35ZdRo3TbvkrHmfgxjKWmHZmelq2(MgsFlRCJWDao6wyjx)M3k(9iyHcnMy5pui1NWmfKlFl8ybglKbzvfGmmJTlvnLfflh(PnVZmGOmoNgMujEAEUJfsGypMrZZ9mSbEkPGkdJe4fAv68cdKkgjl8GGmZieKsgUmycl3rS4ofY5fS4qrLTlvwciN83Cb2bPG48QILO0(44a3I3d6FLWJRKBUAo9X0LDGOe7Xek13vog7AZyh4WOGf4UnrG2GVw10FrpSDtAkrdWfxm4gOSkpxFlh7bE(adermbRWKPC1IZpWkO8dEieE44iyXWuDml5CkSjMxGGv10Z4TqzZ(5Q7nCEWZg(oiz6D5Lj(mNmBcNX7NcNHXrWzq0q4W1eTdTHG1zAWTuuIbZEa9MEHe(SwlEgj0Xws4fKD4qjCYMKrHBR)CGpkoqIopssvgtQKnA6Av8Gp(qJgVJd9c(WZIgc8FEWj(KaltemsG)PmanqHK7a7(bQMO)mM6iVEuKgLO6uUdP(rNMi96nSNmYvt6nos3UzQNghJhfRP4DUOWCo7jsJLr0AQE)m3cnMbFAepD4TM2F4eOTF08PZ8KX6AYVDMKBzE9PLbUh4RtJ7MzAykiWK)JZF0qTE1mXQxRGlKgxP7ePozeUqACDT7CAScdxio369bIpCb246yxG1RlXfsJlxD3gQxYIlSMB94e1mUaCUvADcDCb04QgJg(2v3yufByiWVrBJUTVg1XfbtrDSUhJ2HMw6WDDZmLXfeT6zcB)ieOKfZXmd1ozMd)NiDQjFgxwnnFmy9nqAR4j9uiOu2nXUBNQhJUjUoSDTPndkc0)Zxl0dt1Jk9mpkoU5Pr31aDtMM1Y1TKTgEg3oWww7KN5PLRHhxt87vWzsJdrEni5AWEV0oNiz4IgPX9jEL1(SLf2Em39zv()J2p79AE9MuVGIUPF0Oba6(dlfCSAHuPs5Ia)pc7zzS6Tx8Bh)ICnMd(Np]]
+    20261213002,
+    [[Hekili:vJvuVTTnq4Fl5fVeSa5yN0U2G6bSITH2I1GH6SxLmL0jlotjQrsvV8I)T3Js2YuuKjYE9LHaKOiE333DK3D8dkCw4JHltjki8H53m)1ZMp72BUzE4s1tvq4YksYgYA8Hssb(73dePA3QpJ)gepTB1J1cbGV4YT8TsAHmiHxCL2RNyCsQg54Akt9XYWyNKiRGKWLF4VE4XF7l3hRbpQOf7WL500uO1rqMmsUVF3kvoSB1(3nnJlGVcIDRsHmsndn)x(Z)y3k817w5fWA6uDGjNMxxIlnnTsovNhP4FkcqCzxDnYJGukzyoLIpZ18sL7wrst5L)a(Wg4jzWUv)krrU3r8C5N)4Jii5kvL8(Ptxtv51X6uyQLPxHyIbf5U44BV7nZtZYEBaUdl4zugEIqsuuEPmOsaOZXe1IecJfvbQRPzlUa)BeVwnr)qqkqsNCHIWGsvaJxcrB5SSaOKeZWS4tdW6hxmfJb6xHd4Daf322UDjXJqXMg2tH46SSaZ3hux52zIElhd2Si8amkNSTfIgagUMjm)3Z4xoprlsbmjeqzcCDTeWGjlADs6IzA7ZbctLhSPKVTCY()Pkr9UfsqPOLRLbh9oQDDtOLkm0WZ7IXHvN5UGkNOqMIsQfsyKWz6IdiBFtdPNtMB4UhWrZIQ463CU4FebhuOXeB)HsP(eMQGc55WJdyCqgWQlbzeJUoxnKffTa(5fVY0HygNNgLvlEACMJnsGydgrJZCgoapNuMkJIfybTkFCUbsfLWI2kiJ0dbPIIPbv4OgXH5PqbVKMejQDvu5WHcYFZf4eKsI3sfhEPTXZbU7CqHKivc6ghrvxLqbWaCssougLW4syIIiwJtmki)7xENvyZlxZrtIIXW4CbzRU8oHrRofaMCy6BN3MZmrut4Lj1YMIzzox1dBjJVnkjNGLAY9428V4IhObNXkPPWB64Xcpl26D3qghTCX8XChHEKgiQW5345IUQV13zM(2ZalNfyLmrGRb)tDZSBTqMf55enaxEzVUBzDrHEccE)YKElqejKY206Qj4(zkFBacraEvpCv)q1MLcEkSa3AqWQBkaohkBQvV5EdJ79SHT9cMJM88eFHxMnHZ49dHZyrl4miQpCyoLoSYRbSUL61kHY3OUD44sptaFr7kbgb0(X9wv07(u4su4Len2sUkJkvYg9YTQjXhFOr)8EbfHV)GGSWLheLGpjWEFbLeU8ueNeQqY9G9rXkMOFatTN3A5PXWmDi3H0rzjMi9YxgoqoJM078eUD6vonoSL5OP4v(OWudZjsJd5pAQE9i3cn03CAepuyKM2F6eO9OSNtN5bsM0K)MrsUdTqNwe4xmLomE7iddtXwM8V)UDnuZUzKyDuhMpKS709IuNenFiz3x7pMSvV5dXX2V3tyNpWS7J9b2rnF(qYUD1)yOJYb9H1y7hhOu0hGJTtRtePpGgBxtp9LMGnwnDnSz3C0L3Msnpx0NB3UCa9ovKNdYo1I2qN3Bp7lM0jPFFeP2eg2nKgxz7wFQXCyJfcx2OovFXTgv7MYHOARC14cnZv6WDwdU29NTksJA)eDOOttHc9v)AgdFxe)2ep2D5dJhdwpdsBL)Q1ravYonxD7uhXOtZKN1U1Cndkc1)SulvVPYRrRU5rX(npn62tHCX0Osx)IUB4XE4KRO2lpJtnEdp2ZU64PtdUZEV(Y0BqY7CPoX5ErYWe9PKVzqEY9rlSV9yU7Jog()g17UN18YdPEgn5d)KQ9a0)NDnCF3cPwLZfHl)aSHYO7wD5VV)7v3SC43o]]
 )
 spec:RegisterPack(
     "Marksmanship Turret (wowsims.com)",
