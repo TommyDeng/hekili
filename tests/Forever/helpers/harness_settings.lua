@@ -9,4 +9,6 @@ return {
     DRUID = { guardian = { maintain_demoralizing_roar = true }, feral = { maintain_demoralizing_roar = true } },
     -- SET-D2: wowsims's request assigns Seal of the Crusader (retribution/defaults.siml); the game defaults to none
     PALADIN = { retribution = { assigned_judgement = "crusader" } },
+    -- hunter-tweaks: the out-of-combat marker would hold the harness's first press (it pulls with the first icon)
+    HUNTER = { beast_mastery = { ooc_marker = false } },
 }

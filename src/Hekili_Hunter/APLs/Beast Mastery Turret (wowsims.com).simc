@@ -14,6 +14,7 @@
 # Setting use_defensive_items_health (player health threshold, percent), default 50.
 # Deviation: stoneform: wowsims autocasts a defensive racial only for a tank (on cooldown); here in every pack, at or below settings.stoneform_health, under health.known
 # Deviation: shatter_curse: wowsims autocasts a defensive racial only for a tank (on cooldown); here in every pack, at or below settings.shatter_curse_health, under health.known
+# Setting ooc_marker (hunter-tweaks: out-of-combat marker), default true in game, false in the harness.
 # Omitted: precombat #4: move
 # Omitted: default #1: autocastOtherCooldowns: unmapped item 250943
 # Omitted: default #1: autocastOtherCooldowns: unmapped item 18588
@@ -36,6 +37,7 @@ actions.precombat+=/aspect_of_the_hawk,if=!buff.aspect_of_the_hawk.up
 actions=call_pet,if=!pet_out&!pet.dead&!talent.lone_wolf.enabled
 actions+=/revive_pet,if=pet.dead
 actions+=/deterrence,use_off_gcd=1,if=health.known&health.pct<=settings.deterrence_health
+actions+=/out_of_combat,if=settings.ooc_marker&time=0
 actions+=/stoneform,if=health.known&health.pct<=settings.stoneform_health
 actions+=/shatter_curse,if=health.known&health.pct<=settings.shatter_curse_health
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health

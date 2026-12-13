@@ -721,6 +721,7 @@ function M.context(set, r, log, player, encounter, tank)
         leveling = r.leveling or {},
         levelingFirst = r.levelingFirst or {},
         extra = r.extra or {},
+        headers = r.headers or {}, -- hunter-tweaks: the recipe's own header lines (an extra line's `# Setting`)
         settings = r.settings or {},
         -- rule 26: { [wowsims constant's name] = setting key }; rule 27: the declaration's choice settings. The class's
         -- declaration unless the recipe names its own (a test's), on every path that builds a context (render, drift)
@@ -4377,6 +4378,9 @@ function M.translate(rotation, c)
     end
     for _, d in ipairs(c.deviated) do
         header[#header + 1] = d
+    end
+    for _, h in ipairs(c.headers or {}) do
+        header[#header + 1] = h
     end
     for _, m in ipairs(c.movedAll) do
         if not (m[2] and #(byName[m[2]] or {}) == 0) then

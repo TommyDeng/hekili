@@ -763,6 +763,22 @@ spec:RegisterWindow("weave", {
 })
 
 spec:RegisterAbilities({
+    -- hunter-tweaks: a marker, not a spell. Out of combat it fills the display's first slot with a white
+    -- "退出战斗" icon (Hekili_Hunter/Textures/OutOfCombat), after the pet and buff lines that still have work to do.
+    out_of_combat = {
+        name = "退出战斗",
+        cast = 0,
+        cooldown = 0,
+        gcd = "off",
+        texture = "Interface\\AddOns\\Hekili_Hunter\\Textures\\OutOfCombat",
+        known = function()
+            return true
+        end,
+        usable = function()
+            return time == 0, "in combat"
+        end,
+    },
+
     -- The ranged auto attack: its success is the ranged hand's shot (C7; whether Forever sends it per shot is a
     -- checkpoint). Never recommended.
     auto_shot = {
@@ -1534,6 +1550,13 @@ spec:RegisterSetting("slow_chasers", true, {
     width = "full",
     section = TWEAKS_SECTION,
 })
+spec:RegisterSetting("ooc_marker", true, {
+    type = "toggle",
+    name = "Show Out of Combat",
+    desc = "Out of combat, shows a white 退出战斗 icon first (after any pet or buff the priority still wants).",
+    width = "full",
+    section = TWEAKS_SECTION,
+})
 
 -- BEGIN generated settings: `make wowsims-settings` writes these lines from tools/wowsims/settings/hunter.lua
 -- (edit that file, not these lines; tests/Forever/settings_generated_spec.lua)
@@ -1636,8 +1659,8 @@ spec:RegisterPack(
 )
 spec:RegisterPack(
     "Beast Mastery Turret (wowsims.com)",
-    20261213002,
-    [[Hekili:vJvuVTTnq4Fl5fVeSa5yN0U2G6bSITH2I1GH6SxLmL0jlotjQrsvV8I)T3Js2YuuKjYE9LHaKOiE333DK3D8dkCw4JHltjki8H53m)1ZMp72BUzE4s1tvq4YksYgYA8Hssb(73dePA3QpJ)gepTB1J1cbGV4YT8TsAHmiHxCL2RNyCsQg54Akt9XYWyNKiRGKWLF4VE4XF7l3hRbpQOf7WL500uO1rqMmsUVF3kvoSB1(3nnJlGVcIDRsHmsndn)x(Z)y3k817w5fWA6uDGjNMxxIlnnTsovNhP4FkcqCzxDnYJGukzyoLIpZ18sL7wrst5L)a(Wg4jzWUv)krrU3r8C5N)4Jii5kvL8(Ptxtv51X6uyQLPxHyIbf5U44BV7nZtZYEBaUdl4zugEIqsuuEPmOsaOZXe1IecJfvbQRPzlUa)BeVwnr)qqkqsNCHIWGsvaJxcrB5SSaOKeZWS4tdW6hxmfJb6xHd4Daf322UDjXJqXMg2tH46SSaZ3hux52zIElhd2Si8amkNSTfIgagUMjm)3Z4xoprlsbmjeqzcCDTeWGjlADs6IzA7ZbctLhSPKVTCY()Pkr9UfsqPOLRLbh9oQDDtOLkm0WZ7IXHvN5UGkNOqMIsQfsyKWz6IdiBFtdPNtMB4UhWrZIQ463CU4FebhuOXeB)HsP(eMQGc55WJdyCqgWQlbzeJUoxnKffTa(5fVY0HygNNgLvlEACMJnsGydgrJZCgoapNuMkJIfybTkFCUbsfLWI2kiJ0dbPIIPbv4OgXH5PqbVKMejQDvu5WHcYFZf4eKsI3sfhEPTXZbU7CqHKivc6ghrvxLqbWaCssougLW4syIIiwJtmki)7xENvyZlxZrtIIXW4CbzRU8oHrRofaMCy6BN3MZmrut4Lj1YMIzzox1dBjJVnkjNGLAY9428V4IhObNXkPPWB64Xcpl26D3qghTCX8XChHEKgiQW5345IUQV13zM(2ZalNfyLmrGRb)tDZSBTqMf55enaxEzVUBzDrHEccE)YKElqejKY206Qj4(zkFBacraEvpCv)q1MLcEkSa3AqWQBkaohkBQvV5EdJ79SHT9cMJM88eFHxMnHZ49dHZyrl4miQpCyoLoSYRbSUL61kHY3OUD44sptaFr7kbgb0(X9wv07(u4su4Len2sUkJkvYg9YTQjXhFOr)8EbfHV)GGSWLheLGpjWEFbLeU8ueNeQqY9G9rXkMOFatTN3A5PXWmDi3H0rzjMi9YxgoqoJM078eUD6vonoSL5OP4v(OWudZjsJd5pAQE9i3cn03CAepuyKM2F6eO9OSNtN5bsM0K)MrsUdTqNwe4xmLomE7iddtXwM8V)UDnuZUzKyDuhMpKS709IuNenFiz3x7pMSvV5dXX2V3tyNpWS7J9b2rnF(qYUD1)yOJYb9H1y7hhOu0hGJTtRtePpGgBxtp9LMGnwnDnSz3C0L3Msnpx0NB3UCa9ovKNdYo1I2qN3Bp7lM0jPFFeP2eg2nKgxz7wFQXCyJfcx2OovFXTgv7MYHOARC14cnZv6WDwdU29NTksJA)eDOOttHc9v)AgdFxe)2ep2D5dJhdwpdsBL)Q1ravYonxD7uhXOtZKN1U1Cndkc1)SulvVPYRrRU5rX(npn62tHCX0Osx)IUB4XE4KRO2lpJtnEdp2ZU64PtdUZEV(Y0BqY7CPoX5ErYWe9PKVzqEY9rlSV9yU7Jog()g17UN18YdPEgn5d)KQ9a0)NDnCF3cPwLZfHl)aSHYO7wD5VV)7v3SC43o]]
+    20261213003,
+    [[Hekili:vJvuVTTnq4Fl5fVeSa54K0U2G6bSITH2I1IH6SxLmT0jlotjQrsvV8I)T3Ju2YuuKnYE9LHaellE333DK3D6ZkEw8JXlYiki(t3EZTVC2TZU7MBUlEH6PAiErnjDdznErfPe))BbIuTB5hX)dIN2T8XgHaWBC5w(wjTugLYlVs71tmojtJ8Qgkt9(Q4vEjrwdPXlE3F9Ph)Tp)Wkn4jLTyhVOGMLbTocY0rY9d7wQkGDl3FVP5Cb8fqSBzgKtAyO5)YF(h7wI3E3YGa2qNQdm50IMkCPPz1YP68id)OmcXLD11ipcsLKH5ugEnxZlvUBjjlJx9d4fBGNKr7w(Ref5bpXZLF89pIGuOu1YhMoDnvv0SsNctDm9ketmOi3VA1D3)QBZYZFDeUdl45ugEIqsvuELmQwaOZRiQ5PeglPguxtZNFb(zcVrnrFrugqYMCHIWGkveJxbjB5S8iOISIHzXhgG1poFkgd0VahW7ak(TTD7sIhHIng2ZGvn55r23pQP2VZe9wogS5j4bysbzBlegagUMnm)3Z4NpprlYamjeqvkCDJeWGjpzDA28zA7lactveTPIVTAY(VuNQEZCjOu0Q1YOJEN0UUn0y8QtU29cnEDUX5PMTnqmrrlH53y7MuHzewMuoUqOZCprGSGOWamjTriHrcNTlEGS9ogspNnml3daoAwsnxFNZf)Ji4HcnM4udOsQlmOkOuEo84bgpKbSMkqMWORludzrF0)ZZFHTdRyCEwsEJ4PXzo2)bInyenoZz4C)csvMmzLa7dufJZnqQOewYwbzKEii1umnOcp1iEmpdk5v00erJVIkpous(BUa7GQiblv84L2Mah4(ZbfsIujOB8evDvcLadWbqfqvskJlHjkIynoOPK8VF(noHnVAnhnjzfggNliB1L3PmA9PaWKddT782EulIAkVkTrAkMLf8(tRKm(2K0ccwQj3JR5R4IhObh1jPzWR64Xbph269iLCoA58BhZJw0J0arno2hpx0v9T(oZ23Eg44SaRKjcCn4FAmJ816FMxuq0aC5L96ULnLL6ji4JLM0BbIiLu1Mwxnb3pZ4BJqiIqfcWv9dvxwk5zWCCRbbRXuaCouAQvV5blJ7DTLT9cMJM8Tj(IGmBdN19hcN1IoWzruF4WCkByLNbSUL61kHQ(O(D44sFJa(I2vIScO9J7DQO39H4fOEnjASJkxgvQKgz2TIqXl)Kr29EDiXV9GoU4fh0YGxjWEFbLeV4u00eRqYdG9rno2OFatTN354P1WmDi3H0r1m2i98pmCGkinP3hiC7PkYMNWQJ0W9IaW1j)50czxvtAkEzikSLeDI04rnLMQFAKNiwYLonIhQZst7RobApQI60zEGcmn5VEKK7rA1PfbH1MPdJz3mY4Ww8MDaSxRGbl3(9qyDuxxiKC7UdIuNKVqin2U9HQbdHOBRC4yZsOyiWCBKdb2rnKHqYTFn8yTJYldH1yBihO8meGJTvRtuAiGgBBtp9QENR(mAenpJXT5OlVTLUE2Oh6XJDQsphK9QT1qxONy6io1lPFFe9Acd3gslja(17Ani2AH4fg1UAHaAuDBkhIQRsyRNOzVshUZm462F2QWnP9nfIIyTfE0xnTDm8DrmTjEC7YhgpwSEgK2kNwlKaQLDA462PoIrNgSaRDN9AwueR)BHw6VPYZO93(Oy)MNgD3Pq(yAuPByr8gECho5lQdYZ4u3B4XD2vhpDA69271x2VzVn4CPoX(brYYensHMbfi3h9puO9yU7DFg))MFnG)znp)qQVHg)HVz3Eag(T)gVVBH0Ok4I4fVd2qz0DlV833)AZnlh)1p]]
 )
 spec:RegisterPack(
     "Marksmanship Turret (wowsims.com)",

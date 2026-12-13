@@ -135,6 +135,11 @@ describe("Forever Hunter", function()
         local n = 0
         for key, a in pairs(w.abilities) do
             n = n + 1
+            if key == "out_of_combat" then -- hunter-tweaks: a marker, no spell (hunter_tweaks_spec.lua)
+                assert.is_nil(a.id)
+                assert.are.equal("off", a.gcd)
+                goto continue
+            end
             local want = assert(KIT[key], "unexpected ability " .. key)
             local ids = want[1]
             for _, id in ipairs(ids) do
@@ -149,8 +154,9 @@ describe("Forever Hunter", function()
                 key
             )
             assert.are.equal("function", type(a.known), key)
+            ::continue::
         end
-        assert.are.equal(43, n)
+        assert.are.equal(44, n)
         assert.are.equal("HUNTER", w.class)
         assert.is_nil(w.options)
         assert.are.equal("cooldowns", w.abilities.rapid_fire.toggle)

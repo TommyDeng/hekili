@@ -166,4 +166,49 @@ describe("Forever Hunter tweaks (personal fork)", function()
             end
         end)
     end)
+
+    describe("the out-of-combat marker", function()
+        local function leaveCombat()
+            H.ctl.combat = false
+            H.Fire("PLAYER_REGEN_ENABLED")
+        end
+
+        it("is never shown in combat", function()
+            assert.is_false(has(recsAt(25), "out_of_combat"))
+        end)
+
+        it("comes first after the precombat buffs, with the white texture, once out of combat", function()
+            recsAt(25)
+            leaveCombat()
+            local recs = recsAt(25)
+            -- only the precombat list's pet and buff lines may come before it
+            local pre = { call_pet = true, revive_pet = true, hunters_mark = true, aspect_of_the_hawk = true }
+            local at
+            for i, a in ipairs(recs) do
+                if a == "out_of_combat" then
+                    at = i
+                    break
+                end
+                assert.is_true(pre[a] or false, a)
+            end
+            assert.is_not_nil(at, table.concat(recs, " "))
+            local r = H.Hekili.Engine.Output.Primary.recs[at]
+            assert.are.equal("Interface\\AddOns\\Hekili_Hunter\\Textures\\OutOfCombat", r.texture)
+            for i = at + 1, #recs do
+                assert.are_not.equal("out_of_combat", recs[i], i)
+            end
+            assert.are.same({}, H.errors)
+        end)
+
+        it("is not shown with the setting off", function()
+            H.Hekili.State.settings.ooc_marker = false
+            for _, s in pairs(H.Hekili.DB.profile.specs or {}) do
+                if type(s) == "table" and s.settings then
+                    s.settings.ooc_marker = false
+                end
+            end
+            leaveCombat()
+            assert.is_false(has(recsAt(25), "out_of_combat"))
+        end)
+    end)
 end)
