@@ -763,8 +763,8 @@ spec:RegisterWindow("weave", {
 })
 
 spec:RegisterAbilities({
-    -- hunter-tweaks: a marker, not a spell. Out of combat it fills the display's first slot with a white
-    -- "退出战斗" icon (Hekili_Hunter/Textures/OutOfCombat), after the pet and buff lines that still have work to do.
+    -- hunter-tweaks: a marker, not a spell. Out of combat with no live enemy targeted it fills the display's first slot
+    -- with a white "退出战斗" icon (Hekili_Hunter/Textures/OutOfCombat), after the pet and buff lines still to do.
     out_of_combat = {
         name = "退出战斗",
         cast = 0,
@@ -774,8 +774,15 @@ spec:RegisterAbilities({
         known = function()
             return true
         end,
+        -- out of combat with no live enemy targeted: with one, the first icon is the opener
         usable = function()
-            return time == 0, "in combat"
+            if time > 0 then
+                return false, "in combat"
+            end
+            if target.exists and not target.is_dead and not target.is_friendly then
+                return false, "an enemy is targeted"
+            end
+            return true
         end,
     },
 
@@ -1553,7 +1560,7 @@ spec:RegisterSetting("slow_chasers", true, {
 spec:RegisterSetting("ooc_marker", true, {
     type = "toggle",
     name = "Show Out of Combat",
-    desc = "Out of combat, shows a white 退出战斗 icon first (after any pet or buff the priority still wants).",
+    desc = "Out of combat with no live enemy targeted, shows a white 退出战斗 icon first (after any pet or buff the priority still wants). With an enemy targeted, the opener stays first.",
     width = "full",
     section = TWEAKS_SECTION,
 })

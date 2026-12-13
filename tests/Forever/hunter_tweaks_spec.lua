@@ -172,14 +172,20 @@ describe("Forever Hunter tweaks (personal fork)", function()
             H.ctl.combat = false
             H.Fire("PLAYER_REGEN_ENABLED")
         end
+        local function dropTarget()
+            H.ctl.exists.target, H.ctl.guid.target = false, nil
+            H.Fire("PLAYER_TARGET_CHANGED")
+        end
 
         it("is never shown in combat", function()
             assert.is_false(has(recsAt(25), "out_of_combat"))
         end)
 
-        it("comes first after the precombat buffs, with the white texture, once out of combat", function()
+        it("comes first after the precombat buffs, with the white texture, out of combat with no target", function()
             recsAt(25)
             leaveCombat()
+            dropTarget()
+            recsAt(25)
             local recs = recsAt(25)
             -- only the precombat list's pet and buff lines may come before it
             local pre = { call_pet = true, revive_pet = true, hunters_mark = true, aspect_of_the_hawk = true }
@@ -200,6 +206,23 @@ describe("Forever Hunter tweaks (personal fork)", function()
             assert.are.same({}, H.errors)
         end)
 
+        it("gives the first icon to the opener while a live enemy is targeted, and comes back when it dies", function()
+            recsAt(25)
+            leaveCombat()
+            H.ctl.exists.target = true
+            H.Fire("PLAYER_TARGET_CHANGED")
+            recsAt(25)
+            local recs = recsAt(25)
+            assert.is_false(has(recs, "out_of_combat"), table.concat(recs, " "))
+            assert.is_not_nil(recs[1])
+            H.ctl.dead.target = true
+            H.Fire("UNIT_HEALTH", "target")
+            H.Fire("PLAYER_TARGET_CHANGED")
+            recsAt(25)
+            assert.is_true(has(recsAt(25), "out_of_combat"))
+            assert.are.same({}, H.errors)
+        end)
+
         it("is not shown with the setting off", function()
             H.Hekili.State.settings.ooc_marker = false
             for _, s in pairs(H.Hekili.DB.profile.specs or {}) do
@@ -208,6 +231,8 @@ describe("Forever Hunter tweaks (personal fork)", function()
                 end
             end
             leaveCombat()
+            dropTarget()
+            recsAt(25)
             assert.is_false(has(recsAt(25), "out_of_combat"))
         end)
     end)
