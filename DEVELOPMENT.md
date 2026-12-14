@@ -455,3 +455,80 @@ An in-game answer that differs from the model is a gap. Record it in [docs/dev/g
 | world | The harness's model of the client and the fight that a loop or replay runs in |
 | pack | A priority list (an action pack); also the class addon that ships a class's kit and packs |
 | spec | One talent tree of a class, with its own settings and default pack |
+
+## 9. 个人 fork：同步 upstream
+
+本仓库是 `zmsl/hekili` 的个人 fork（`origin` = `TommyDeng/hekili`，`upstream` = `zmsl/hekili`），自己的改动都在
+`hunter-tweaks` 分支上，基本只动 `Hekili_Hunter`。这一节放在文件末尾，是为了合并 upstream 时少冲突。
+
+### 什么时候同步
+
+upstream 每发一个版本（`forever` 分支上出现 `docs(changelog): vX.Y.Z released`）同步一次。upstream 主要改核心引擎
+（belief、资源推算），这些改动猎人推荐也会用到，所以拖得越久越难合。
+
+### 步骤
+
+1. 工作区要干净（`git status` 没有改动），先看一下 upstream 新提交会不会碰到我们改过的文件：
+
+   ```bash
+   git fetch upstream
+   git log --oneline hunter-tweaks..upstream/forever
+   git merge-tree --write-tree hunter-tweaks upstream/forever
+   ```
+
+   `merge-tree` 返回 0 就是没有冲突。容易冲突的文件：`src/Hekili_Hunter/Hunter.lua`、
+   `src/Hekili_Hunter/APLs/Beast Mastery Turret (wowsims.com).simc`、`tools/wowsims/`、
+   `tests/Forever/hunter_spec.lua`、`tests/Forever/settings_page_tabs_spec.lua`、
+   `tests/Forever/helpers/engine.lua`、`tests/Forever/fixtures/enus_text.txt`。
+
+2. 用 merge，不用 rebase（分支已经推到 origin，rebase 要强推）：
+
+   ```bash
+   git merge --no-edit upstream/forever
+   ```
+
+3. 跑全部检查，三个都要过：
+
+   ```bash
+   make test
+   make syntax
+   make lint
+   ```
+
+4. 测试挂了，先分清是谁的问题：在 `upstream/forever` 上单独跑同一个 spec。upstream 上也挂，就是环境问题
+   （见下面的“工具链”）；只在我们分支上挂，就是猎人改动没跟上 upstream 的新规则。
+
+5. 都过了再推：
+
+   ```bash
+   git push origin hunter-tweaks
+   ```
+
+### 猎人改动要守的规则（2026-12 合 v1.0.4 时踩过的坑）
+
+- **`usable` 在 belief 里也会跑。** belief 的环境里没有 `time` 和 `state`，`target` 也只有 `health`。判断战斗用
+  `combat > 0`；`target.exists` 在 belief 里是 `nil`，不能把它当成“没有目标”（sim 里没有目标是 `false`）。
+  对应测试：`plain_records_spec`、`engine_load_spec`。
+- **内容层只能用公开接口。** `Hekili_Hunter` 里只能用 `Hekili.State/Class/Client/GetLocale` 这些，不能用
+  `Hekili.DB`、`Hekili:Print`、`RegisterChatCommand`。所以免疫记忆存在自己的 SavedVariables（`HekiliHunterDB`），
+  `/hekimmune` 走 `SlashCmdList`。对应测试：`boundary_spec`。
+- **ability / setting 的 key 不能和核心代码的标识符撞名**（比如 `out_of_combat` 撞了 `outOfCombat`，所以改成了
+  `ooc_icon`）。对应测试：`boundary_spec`。
+- **`gcd = "off"` 的技能**，APL 那一行要带 `use_off_gcd=1`。对应测试：`packs_spec`。
+- **改了 `.simc` 要重新生成 pack 字符串**：`make packs`，同一行也要改进 `tools/wowsims/specs/` 的 recipe。
+  `hunter_spec` 里打了 `#puc` 标签的那条测试用 PUC Lua 跑（`make test` 会自动跑），用 LuaJIT 单跑会误报。
+- **设置名最长 40 个字符**，按最长的那个语言的法术名算（例如 Serpent Sting 的西语名有 21 个字符）。用到的
+  `{spell:id}` 要在 `tests/Forever/fixtures/spell_client_names.lua` 里有六种语言的名字，数据来自 wago.tools
+  （`https://wago.tools/db2/SpellName/csv?build=<客户端版本>&locale=<语言>`）。
+- **只在代码里读的设置会出现在每个 priority 标签页上**，`settings_page_tabs_spec` 里写死的列表要跟着改。
+  只给某个 spec 用的设置，`RegisterSetting` 最后一个参数写 spec 名（例如 `"beast_mastery"`）。
+- **英文文本变了**（加了技能、设置、分区），用 `ENUS_GOLDEN=update` 重写 `tests/Forever/fixtures/enus_text.txt`，
+  逐行确认差异都来自我们的改动，再在提交信息里说明原因。
+- **测试 harness 会记录对未定义全局变量的读取**，所以 `HekiliHunterDB` 在文件加载时直接赋值，不先读。
+- **不用 `goto`**：游戏是 Lua 5.1，`make syntax` 用的 `luac` 不认识它。
+
+### 工具链
+
+`.lua/`、`.lj/` 是本地工具链（git 忽略），Lua 的模块路径是编译进二进制的，目录搬家后 `sed` 改不掉。如果出现
+`module 'dkjson' not found` 并且报错里是旧路径，就把 `.lua/` 挪走，再跑 `scripts/bootstrap.sh` 重装。
+`make fmt-check` 要用 `stylua`（mise 安装）；本机没装的话，这一项检查就跑不了。
