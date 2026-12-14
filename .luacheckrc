@@ -158,8 +158,8 @@ for _, k in ipairs(stateEnv) do
     shamanEnv[#shamanEnv + 1] = k
 end
 files["src/Hekili_Shaman/Shaman.lua"] = { globals = shamanEnv }
--- The Hunter's further `state` names.
-local hunterEnv = { "summonPet", "combat", "nextMH", "mainhand_speed", "swings", "closeWindow", "lastSwing", "stat", "openWindow", "now" }
+-- The Hunter's further `state` names (and hunter-tweaks' own saved variables and slash command globals).
+local hunterEnv = { "HekiliHunterDB", "SlashCmdList", "summonPet", "combat", "nextMH", "mainhand_speed", "swings", "closeWindow", "lastSwing", "stat", "openWindow", "now" }
 for _, k in ipairs(stateEnv) do
     hunterEnv[#hunterEnv + 1] = k
 end

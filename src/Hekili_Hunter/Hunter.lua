@@ -339,20 +339,20 @@ end
 -- hunter-tweaks (personal fork): Serpent Sting immunity memory. The target's auras are unreadable in combat, so a
 -- sting on an immune creature (many elementals, some mechanicals) left no debuff in the belief and was recommended
 -- again at every reset. Our synthesized SPELL_MISSED row with IMMUNE names the creature; its NPC ID is remembered in
--- the saved variables (HekiliDB global, so it survives a reload) and Serpent Sting is unusable at that creature.
+-- Hekili_Hunter's own saved variables (HekiliHunterDB, the .toc's SavedVariables: the content reaches the core only
+-- through the public surface, tests/boundary_spec.lua) and Serpent Sting is unusable at that creature.
 -- `/hekimmune` lists them, `/hekimmune clear` forgets them all, `/hekimmune target` forgets the current target's.
 local STING_IDS = {}
 for _, id in ipairs(SERPENT_STING) do
     STING_IDS[id] = true
 end
-local immuneLocal = {} -- before the saved variables load (and in the headless tests)
+-- A fresh table now, written without a read (an unset global's read is a miss headless): the client replaces it with
+-- the saved one as it loads the saved variables, after this file runs; with none saved, this one is kept and saved.
+HekiliHunterDB = {}
 local function immuneStore()
-    local db = Hekili.DB and Hekili.DB.global
-    if type(db) ~= "table" then
-        return immuneLocal
-    end
-    db.hunterStingImmune = db.hunterStingImmune or {}
-    return db.hunterStingImmune
+    local db = HekiliHunterDB
+    db.stingImmune = db.stingImmune or {}
+    return db.stingImmune
 end
 local function npcOf(guid)
     if type(guid) ~= "string" then
@@ -474,31 +474,35 @@ spec:RegisterHook("COMBAT_LOG_EVENT_UNFILTERED", function(_, sub, _, src, _, _, 
     end
 end)
 
-if type(Hekili.RegisterChatCommand) == "function" then
-    Hekili:RegisterChatCommand("hekimmune", function(input)
+local function say(msg)
+    print("|cFFFFD100Hekili|r: " .. msg)
+end
+if type(SlashCmdList) == "table" then -- the game's; absent headless
+    SLASH_HEKIMMUNE1 = "/hekimmune"
+    SlashCmdList.HEKIMMUNE = function(input)
         local store, cmd = immuneStore(), (input or ""):match("^%s*(%S*)")
         if cmd == "clear" then
             for k in pairs(store) do
                 store[k] = nil
             end
-            Hekili:Print("Serpent Sting immunities: all forgotten.")
+            say("Serpent Sting immunities: all forgotten.")
         elseif cmd == "target" then
             local id = npcOf(Facade.UnitGUID("target"))
             if id and store[id] ~= nil then
                 store[id] = nil
-                Hekili:Print("Serpent Sting immunity forgotten for NPC " .. id .. ".")
+                say("Serpent Sting immunity forgotten for NPC " .. id .. ".")
             else
-                Hekili:Print("The target is not remembered as immune (or its identity is hidden).")
+                say("The target is not remembered as immune (or its identity is hidden).")
             end
         else
             local n = 0
             for id, name in pairs(store) do
                 n = n + 1
-                Hekili:Print(("NPC %d%s"):format(id, type(name) == "string" and (" (" .. name .. ")") or ""))
+                say(("NPC %d%s"):format(id, type(name) == "string" and (" (" .. name .. ")") or ""))
             end
-            Hekili:Print(("Serpent Sting immunities remembered: %d. /hekimmune clear | /hekimmune target"):format(n))
+            say(("Serpent Sting immunities remembered: %d. /hekimmune clear | /hekimmune target"):format(n))
         end
-    end)
+    end
 end
 
 -- hunter-tweaks: the target running at us. The belief's range bracket (LibRangeCheck, about 5 yd steps) of the same
@@ -765,7 +769,7 @@ spec:RegisterWindow("weave", {
 spec:RegisterAbilities({
     -- hunter-tweaks: a marker, not a spell. Out of combat with no live enemy targeted it fills the display's first slot
     -- with a white "退出战斗" icon (Hekili_Hunter/Textures/OutOfCombat), after the pet and buff lines still to do.
-    out_of_combat = {
+    ooc_icon = {
         name = "退出战斗",
         cast = 0,
         cooldown = 3600, -- never cast, so never on cooldown in game: only the forecast's later icons skip it
@@ -775,12 +779,13 @@ spec:RegisterAbilities({
             return true
         end,
         -- out of combat with no live enemy targeted: with one, the first icon is the opener
-        -- and with no target at all, in combat as well
+        -- and with no target at all, in combat as well. `combat`, not `time`: the belief runs `usable` too, and its
+        -- `target` has no unit reads (exists nil there: not "no target").
         usable = function()
-            if not target.exists then
+            if target.exists == false then
                 return true
             end
-            if time > 0 then
+            if combat > 0 then
                 return false, "in combat"
             end
             if not target.is_dead and not target.is_friendly then
@@ -830,15 +835,17 @@ spec:RegisterAbilities({
         startsCombat = false,
         known = knows(HUNTERS_MARK),
         -- hunter-tweaks: with the marker on, a mark needs a target (and out of combat a live enemy one): the engine's
-        -- lines assume one; with none, the marker shows instead. With the marker off, as before.
+        -- lines assume one; with none, the marker shows instead. With the marker off, as before. The setting is Beast
+        -- Mastery's alone (the marker's only pack is BM Turret): nil on the other specs. Belief-safe (no `state`, no
+        -- `time`): the belief's `target` has no unit reads, so exists is nil there and the mark stays usable.
         usable = function()
-            if not settings.ooc_marker or not state.spec.beast_mastery then -- the marker's only pack is BM Turret
+            if not settings.ooc_marker or target.exists == nil then
                 return true
             end
             if not target.exists then
                 return false, "no target"
             end
-            return time > 0 or not target.is_dead and not target.is_friendly, "no enemy targeted"
+            return combat > 0 or not target.is_dead and not target.is_friendly, "no enemy targeted"
         end,
 
         now = applies("hunters_mark", true),
@@ -1556,19 +1563,20 @@ for _, r in ipairs({ { "stoneform", "dwarf" }, { "shatter_curse", "orc" } }) do
     spec:RegisterSetting(r[1] .. "_health", 50, option)
 end
 
--- hunter-tweaks (personal fork): the three additions' switches, every spec
+-- hunter-tweaks (personal fork): the additions' switches. The two Serpent Sting ones every spec (its `usable` reads
+-- them); the other three Beast Mastery's alone, the only pack whose lines read them (BM Turret).
 local TWEAKS_SECTION = { name = "Tweaks", desc = "Personal additions to the priorities." }
 spec:RegisterSetting("remember_sting_immune", true, {
     type = "toggle",
-    name = "Remember {spell:1978} Immunities",
+    name = "Remember {spell:1978} Immunity",
     desc = "After {spell:1978} is immune on a creature, never recommends it there again (saved across reloads). /hekimmune lists them; /hekimmune clear forgets them.",
     width = "full",
     section = TWEAKS_SECTION,
 })
 spec:RegisterSetting("skip_sting_by_type", true, {
     type = "toggle",
-    name = "No {spell:1978} on Elementals and Mechanicals",
-    desc = "Never recommends {spell:1978} when the target is an elemental or a mechanical.",
+    name = "No {spell:1978} on Immune Types",
+    desc = "Never recommends {spell:1978} when the target is an elemental or a mechanical (types that are often immune).",
     width = "full",
     section = TWEAKS_SECTION,
 })
@@ -1578,21 +1586,21 @@ spec:RegisterSetting("melee_when_close", true, {
     desc = "Within 5 yards, recommends {spell:2973}, {spell:1495} and {spell:2974}.",
     width = "full",
     section = TWEAKS_SECTION,
-})
+}, "beast_mastery")
 spec:RegisterSetting("slow_chasers", true, {
     type = "toggle",
     name = "Slow a Charging Target",
     desc = "When the target runs at you from range, recommends {spell:5116}.",
     width = "full",
     section = TWEAKS_SECTION,
-})
+}, "beast_mastery")
 spec:RegisterSetting("ooc_marker", true, {
     type = "toggle",
     name = "Show Out of Combat",
     desc = "Shows a white 退出战斗 icon first (after any pet or buff the priority still wants) out of combat with no live enemy targeted, and whenever nothing is targeted, in combat too. Out of combat with an enemy targeted, the opener stays first.",
     width = "full",
     section = TWEAKS_SECTION,
-})
+}, "beast_mastery")
 
 -- BEGIN generated settings: `make wowsims-settings` writes these lines from tools/wowsims/settings/hunter.lua
 -- (edit that file, not these lines; tests/Forever/settings_generated_spec.lua)
@@ -1695,8 +1703,8 @@ spec:RegisterPack(
 )
 spec:RegisterPack(
     "Beast Mastery Turret (wowsims.com)",
-    20261214000,
-    [[Hekili:vJvuVTTnq4Fl5fVeSa54K0U2G6bSITH2I1IH6SxLmT0jlotjQrsvV8I)T3Ju2YuuKnYE9LHaellE333Du3D8ZkEw8JXlYiki(t3EZTVC2TZU)MBUjEH6PAiErnjDdznErfPe))BbIuTB5hX)dIN2T8XgHaWBC5w(wjTugLYlVs71tmojtJ8Qgkt9(Q4vEjrwdPXlE3F9Ph)Tp)Wkn4jLTyhVOGMLbTocY0rY9d7wQkGDl3FVP5Cb8fqSBzgKtAyO5)YF(h7wI3E3YGa2qNQdm50IMkCPPz1YP68id)OmcXLD11ipcsLKH5ugEnxZlvUBjjlJx9d4fBGNKr7w(Ref5bpXZLF89pIGuOu1YhMoDnvv0SsNctDm9ketmOi3VA1D3)QBZYZFDeUdl45ug(eHKQO8kzuTaqNxruZtjmwsnOUMMp)c8ZeEJAI(IOmGKn5cfHbvQigVcs2Yz5rqfzfdZIpmaRFC(umgOFboG3bu8BB72LeFek2yypdw1KNhzF)OMA)ot0B5yWMNGpatkiBBHWaWW1SH5)Eg)85jArgGjHaQsHRBKagm5jRtZMptBFbqyQIOnv8Tvt2)L6u1BMlbLIwTwgD07K21THgJxDY1UxOXRZnop1STHLmw2lvyQG1hLJJ7oZ9qTSGOWiljTriHrcNTlEGS9ogspNDkl3daoAwsnxFNZf)Ji4HcnM44cOsQRiOkOuEo84bgpKbSMkqMWORludzrrlHFE(lSDyfJZZsYBepnoZXgpqSbJOXzodh4xqQYKjReydGQyCUbsfLWs2kiJ0dbPMIPbv4PgXJ5zqjVIMMiA8vu5XHsYFZfyRtfjyPIhV02e4bU)CqHKivc6gprvxLqjWaCYtbuLKY4syIIiwJtykj)7NFJtyZRwZrtswHHX5cYwD5DkJwFkam5W06oVTNXIOMYRsBKMIzzbV)ykjJVnjTGGLAY94A(kU4bAWzCsAg8QoECWZHTENLKZrlNF7yotrpsde148E85IUQV13z2(2ZahNfyLmrGRb)tJzwVw4Z8IcIgGlVSx3TSPSupbbppAsVfiIusvBAD1eC)mJVncHicLgax1puDzPKNbZXTgeSgtbW5qPPw9MhSmU31w22lyoAY3M4lcYSnCw3FiCwl6aNfr9HdZPSHvEgW6wQxRek3J63HJl9nc4lAxjYkG2pU3PIE3hIxGc1KOXoYBzuPsA0x3Q(eV8tg927fGe)2dc4IxCqedELa79fus8ItrmtScjpa2hf3yJ(bm1EENJNwdZ0HChshLXyJ0ZFy4a5pAsVpq42toKnpEKfPX5fbWPt3ZPfRUYL0u8YquyRf6ePXJmknv)0iFuyPt60iEOalnTV6eO9O8PtN5bsV0K)6rsUhnvNweewuMomMDZiJdBvB2bWErcgSCB0dH1rbDHqYTToisDA9cH0yBZhkdmeIU9WHJnlfIHaZTroeyhfpgcj3(1WZZoQRmewJTHCGKZqao2wTo1OHaASTn9eQ6DG6Zio0C4IBZrxEBRz9Srp05IDYrphK9kQ1qxOJkDuL6L0VpQDnHHBdP1z)(f6Ani2AH4fgzUAfaAuDBkhIQReyRt0SxPd3zgCD7pBL2M0(Ubr1R2ko6lJ2og(UOI2epUD5dJhlwpdsB1rRfsa1YoXBD7uhXOt8vG1UZEnlkI1)TqR53u5ze9B)Oy)MNgD3Pq(yAuPBy17gECho5lQdYZ4K1B4XD2vhpDI59271xVVzVn4CPov(brYYensHMbfi3h9VqO9XC3B7m()n)ma)ZAE(HuFdX9dFxU9am877nEF3cPrvWfXlEhSHYO7wE5VV)fLBwo(R]]
+    20261214001,
+    [[Hekili:vJvuVTTnq4Fl5fVeSa5400U2G6bSITH2I1GH6SxLmT0jlotjQrsvV8I)T3Ju2YuuKnYE9LHaellE333Du3D8ZkEw8JXlYiki(HBV52xn72z3DZnZIxOEQgIxuts3qwJxurkX))oGiv7w(j8)G4PDlFSria8gxULVvslLrP8YR0E9eJtY0iVQHYuFOkELxsK1qA8I3)xp84V957xPbpPSf74ff0SmO1rqMosUVF3svbSB5(7nnNlGVaIDlZGCsddn)x(Z)y3s827wgeWg6uDGjNw0uHlnnRwovNhz4hLriUSRUg5rqQKmmNYWR5AEPYDljzz8QFaVyd8KmA3YFLOi37jEU8tF4reKcLQwE)0PRPQIMv6uyQJPxHyIbf5UvREXDV(2S883eH7WcEoLHpriPkkVsgvla05ve18ucJLudQRP5ZVa)mH3OMOVikdiztUqryqLkIXRGKTCwEeurwXWS4JdW6hNpfJb6xGd4Daf)22UDjXhHIng2ZGvn55r23pQP2VZe9wogS5j4dWKcY2wimamCnBy(VNXpFEIwKbysiGQu46gjGbtEY60S5Z02xaeMQiAtfFB1K9FPov925sqPOvRLrh9oPDDBO580eAkVAiWD(RnrV)H1owokvyoHfkLJli6m3tmilikmetsBesyKWz7IhiBVJH0ZzlZY9aGJMLuZ135CX)icEOqJjo3aQK6sdQckLNdpEGXdzaRPcKjm66c1qwu0s4NN)sBhwX48SK8gXtJZCSdeeBWiACMZWj)fKQmzYkb2jOkgNBGurjSKTcYi9qqQPyAqfEQr8yEguYROPjIgFfvECOK83Cb26urcwQ4XlTnbEG7phuijsLGUXtu1vjucmahbvavjPmUeMOiI14OMsY)(536e28Q1C0KKvyyCUGSvxENYO1Ncatom2UZB7HTiQ4GQ0gPPywwWv9WwY4BtsliyPMCpUMVIlEGgC4SKMbVUJhh8CyR3Hk5C0Y53oMdx0J0arno4hFUOR6B9DMTV9mWXzbwjte4AW)0yg6RvanVOGOb4Yl71DlBkl1tqWdMM0BbIiLu1Mwxnb3pZ4BJqiIqncWv9dvxwk5zWCCRbbRXuaCouAQvV5ElJ7DTLT9cMJM8Tj(IGmBdN19hcN1IoWzruF4WCkByLNbSUL61kH6(O(D44sFJa(I2vIScO9J7DQO39X4fOInjASJoxgvQKgH2TYqXlFWi8EVsK43Dqjx8IdQzWReyVVGsIxCkQAIvi5bW(OkhB0pGP2Zx44P1WmDi3H0r9m2i98hgoqhKM07gjPh0jztPhfsAiFzGDGojqNwy7QCstXRcrHTSOtKgpkQ0u9tJCdYsY0Pr8qTwAAF9jq7rLuNoZduHPj)nJKCpYRoTiiS(mDym7Mrgh2c4SdG96fmy52ZhcRJA7cHKBhEqK6K9fcPX2XpuryiehB7CpXIHaZTroeyh1rgcj3(1WJ2okXmewJTHCG6Zqao2wToHPHaASTn90S6DG6ZOt0CoJBZrxEBlF9Srp0rKDktphK9QV1qxOtnDeO6L0VpcFnHHBdPLma)AETgeBTq8cJIxTyanQUnLdr1vnS1jA2R0H7mdUU9NTQCtAFFHOqwBXh9vuBhdFxeuBIh3U8HXJfRNbPTsQ1cjGAzNoUUDQJy0PdlWAVWEnlkI1)Tql)3u5z0)B)Oy)MNgD3Pq(yAuPByH8gECho5lQdYZ4u4B4XD2vhpD669271x6VzVn4CPob)brYYensHMbfi3h9pwO9XC3Ban()n)Ia)ZAE(HuE053Txo4972dWWVd449DlKgvbxeV49WgkJUB5L)((xEUz54V(d]]
 )
 spec:RegisterPack(
     "Marksmanship Turret (wowsims.com)",

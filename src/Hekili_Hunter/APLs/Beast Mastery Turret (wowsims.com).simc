@@ -37,7 +37,7 @@ actions.precombat+=/aspect_of_the_hawk,if=!buff.aspect_of_the_hawk.up
 actions=call_pet,if=!pet_out&!pet.dead&!talent.lone_wolf.enabled
 actions+=/revive_pet,if=pet.dead
 actions+=/deterrence,use_off_gcd=1,if=health.known&health.pct<=settings.deterrence_health
-actions+=/out_of_combat,if=settings.ooc_marker
+actions+=/ooc_icon,use_off_gcd=1,if=settings.ooc_marker
 actions+=/stoneform,if=health.known&health.pct<=settings.stoneform_health
 actions+=/shatter_curse,if=health.known&health.pct<=settings.shatter_curse_health
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health

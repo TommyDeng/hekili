@@ -135,26 +135,25 @@ describe("Forever Hunter", function()
         local n = 0
         for key, a in pairs(w.abilities) do
             n = n + 1
-            if key == "out_of_combat" then -- hunter-tweaks: a marker, no spell (hunter_tweaks_spec.lua)
+            if key == "ooc_icon" then -- hunter-tweaks: a marker, no spell (hunter_tweaks_spec.lua)
                 assert.is_nil(a.id)
                 assert.are.equal("off", a.gcd)
-                goto continue
+            else
+                local want = assert(KIT[key], "unexpected ability " .. key)
+                local ids = want[1]
+                for _, id in ipairs(ids) do
+                    w.game.known[id] = false
+                end
+                w.game.known[ids[#ids]] = true
+                local e = ld.env(w)
+                assert.are.same(ids, idsOf(a), key)
+                assert.are.same(
+                    { want[2], want[3], want[4] },
+                    { ld.run(a.spend, e) or 0, ld.run(a.cooldown, e), a.gcd },
+                    key
+                )
+                assert.are.equal("function", type(a.known), key)
             end
-            local want = assert(KIT[key], "unexpected ability " .. key)
-            local ids = want[1]
-            for _, id in ipairs(ids) do
-                w.game.known[id] = false
-            end
-            w.game.known[ids[#ids]] = true
-            local e = ld.env(w)
-            assert.are.same(ids, idsOf(a), key)
-            assert.are.same(
-                { want[2], want[3], want[4] },
-                { ld.run(a.spend, e) or 0, ld.run(a.cooldown, e), a.gcd },
-                key
-            )
-            assert.are.equal("function", type(a.known), key)
-            ::continue::
         end
         assert.are.equal(44, n)
         assert.are.equal("HUNTER", w.class)

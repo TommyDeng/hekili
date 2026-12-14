@@ -194,7 +194,7 @@ describe("Forever Hunter tweaks (personal fork)", function()
         end
 
         it("is never shown in combat", function()
-            assert.is_false(has(recsAt(25), "out_of_combat"))
+            assert.is_false(has(recsAt(25), "ooc_icon"))
         end)
 
         it("comes first after the precombat buffs, with the white texture, out of combat with no target", function()
@@ -207,7 +207,7 @@ describe("Forever Hunter tweaks (personal fork)", function()
             local pre = { call_pet = true, revive_pet = true, aspect_of_the_hawk = true }
             local at
             for i, a in ipairs(recs) do
-                if a == "out_of_combat" then
+                if a == "ooc_icon" then
                     at = i
                     break
                 end
@@ -217,7 +217,7 @@ describe("Forever Hunter tweaks (personal fork)", function()
             local r = H.Hekili.Engine.Output.Primary.recs[at]
             assert.are.equal("Interface\\AddOns\\Hekili_Hunter\\Textures\\OutOfCombat", r.texture)
             for i = at + 1, #recs do
-                assert.are_not.equal("out_of_combat", recs[i], i)
+                assert.are_not.equal("ooc_icon", recs[i], i)
             end
             assert.are.same({}, H.errors)
         end)
@@ -229,27 +229,27 @@ describe("Forever Hunter tweaks (personal fork)", function()
             H.Fire("PLAYER_TARGET_CHANGED")
             recsAt(25)
             local recs = recsAt(25)
-            assert.is_false(has(recs, "out_of_combat"), table.concat(recs, " "))
+            assert.is_false(has(recs, "ooc_icon"), table.concat(recs, " "))
             assert.is_not_nil(recs[1])
             H.ctl.dead.target = true
             H.Fire("UNIT_HEALTH", "target")
             H.Fire("PLAYER_TARGET_CHANGED")
             recsAt(25)
-            assert.is_true(has(recsAt(25), "out_of_combat"))
+            assert.is_true(has(recsAt(25), "ooc_icon"))
             assert.are.same({}, H.errors)
         end)
 
         it("leads in combat too once nothing is targeted, and gives way when a target is back", function()
-            assert.is_false(has(recsAt(25), "out_of_combat"))
+            assert.is_false(has(recsAt(25), "ooc_icon"))
             dropTarget()
             recsAt(25)
             local recs = recsAt(25)
-            assert.are.equal("out_of_combat", recs[1], table.concat(recs, " "))
+            assert.are.equal("ooc_icon", recs[1], table.concat(recs, " "))
             assert.is_false(has(recs, "hunters_mark"))
             H.ctl.exists.target, H.ctl.guid.target = true, guidOf(OTHER_NPC)
             H.Fire("PLAYER_TARGET_CHANGED")
             recsAt(25)
-            assert.is_false(has(recsAt(25), "out_of_combat"))
+            assert.is_false(has(recsAt(25), "ooc_icon"))
             assert.are.same({}, H.errors)
         end)
 
@@ -263,7 +263,7 @@ describe("Forever Hunter tweaks (personal fork)", function()
             leaveCombat()
             dropTarget()
             recsAt(25)
-            assert.is_false(has(recsAt(25), "out_of_combat"))
+            assert.is_false(has(recsAt(25), "ooc_icon"))
         end)
     end)
 end)

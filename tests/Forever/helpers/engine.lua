@@ -110,7 +110,15 @@ local function newState(class, race)
         set_bonus = every(0), -- State.lua's set_bonus: no gear headless
         boss = false,
         history = { casts = {}, units = {} },
-        target = strict({ is_boss = false, creature_type = "unknown" }, "target"),
+        -- a live enemy target (State.lua's mt_target: exists, npcid, is_dead, is_friendly; hunter-tweaks reads them)
+        target = strict({
+            is_boss = false,
+            creature_type = "unknown",
+            exists = true,
+            npcid = -1,
+            is_dead = false,
+            is_friendly = false,
+        }, "target"),
         health = resource,
         mana = resource,
         rage = resource,

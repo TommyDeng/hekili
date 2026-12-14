@@ -53,7 +53,7 @@ return {
     -- shown in the Defensives display only while the player's health is read (rule 23). The Healthstone and healing
     -- potion lines come from the shared settings (rule 25).
     -- hunter-tweaks (personal fork, not wowsims): melee inside 5 yd, where the shots cannot fire, and Concussive Shot
-    -- on a target running at us (Hunter.lua's target_chasing), and the white out_of_combat marker while out of combat;
+    -- on a target running at us (Hunter.lua's target_chasing), and the white ooc_icon marker while out of combat;
     -- each behind its own setting (Hunter.lua, "Tweaks").
     -- hunter-tweaks: the harness pulls by pressing the first icon, so the out-of-combat marker is off there
     headers = {
@@ -61,7 +61,7 @@ return {
     },
     extra = {
         { first = true, line = "deterrence,use_off_gcd=1,if=health.known&health.pct<=settings.deterrence_health" },
-        { first = true, line = "out_of_combat,if=settings.ooc_marker" },
+        { first = true, line = "ooc_icon,use_off_gcd=1,if=settings.ooc_marker" },
         { before = "hunters_mark", line = "raptor_strike,use_off_gcd=1,if=settings.melee_when_close&target.maxR<=5" },
         { before = "hunters_mark", line = "mongoose_bite,if=settings.melee_when_close&target.maxR<=5" },
         {

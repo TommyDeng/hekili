@@ -80,10 +80,16 @@ describe("Survival's priority tabs", function()
             "potion",
             "use_defensive_items_health",
         }, above)
-        assert.are.same(
-            { "rapid_fire_at_pull", "use_aimed_shot", "use_arcane_shot", "use_multi_shot", "use_summon_hawk" },
-            below
-        )
+        -- hunter-tweaks: the two Serpent Sting switches are read from code (its `usable`), so every tab shows them
+        assert.are.same({
+            "rapid_fire_at_pull",
+            "remember_sting_immune",
+            "skip_sting_by_type",
+            "use_aimed_shot",
+            "use_arcane_shot",
+            "use_multi_shot",
+            "use_summon_hawk",
+        }, below)
         local ctx = P.Context(id)
         ctx.pick = MELEE
         local _, melee = keys(P.View(
@@ -92,7 +98,7 @@ describe("Survival's priority tabs", function()
                 return ctx.tab
             end)
         ))
-        assert.are.same({ "use_summon_hawk" }, melee)
+        assert.are.same({ "remember_sting_immune", "skip_sting_by_type", "use_summon_hawk" }, melee)
         assert.are.same({}, H.errors)
     end)
 

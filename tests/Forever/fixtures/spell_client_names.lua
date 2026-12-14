@@ -138,6 +138,14 @@ return {
         itIT = "Demoralizing Shout",
         zhCN = "挫志怒吼",
     },
+    [1495] = {
+        enUS = "Mongoose Bite",
+        deDE = "Mungobiss",
+        esES = "Mordedura de mangosta",
+        frFR = "Morsure de la mangouste",
+        itIT = "Mongoose Bite",
+        zhCN = "猫鼬撕咬",
+    },
     [1719] = {
         enUS = "Recklessness",
         deDE = "Tollkühnheit",
@@ -162,6 +170,14 @@ return {
         itIT = "Vanish",
         zhCN = "消失",
     },
+    [1978] = {
+        enUS = "Serpent Sting",
+        deDE = "Schlangenbiss",
+        esES = "Aguijón de serpiente",
+        frFR = "Morsure de serpent",
+        itIT = "Serpent Sting",
+        zhCN = "毒蛇钉刺",
+    },
     [2643] = {
         enUS = "Multi-Shot",
         deDE = "Mehrfachschuss",
@@ -169,6 +185,22 @@ return {
         frFR = "Flèches multiples",
         itIT = "Multi-Shot",
         zhCN = "多重射击",
+    },
+    [2973] = {
+        enUS = "Raptor Strike",
+        deDE = "Raptorstoß",
+        esES = "Golpe de raptor",
+        frFR = "Attaque du raptor",
+        itIT = "Raptor Strike",
+        zhCN = "猛禽一击",
+    },
+    [2974] = {
+        enUS = "Wing Clip",
+        deDE = "Zurechtstutzen",
+        esES = "Cortar alas",
+        frFR = "Coupure d'ailes",
+        itIT = "Wing Clip",
+        zhCN = "摔绊",
     },
     [3044] = {
         enUS = "Arcane Shot",
@@ -185,6 +217,14 @@ return {
         frFR = "Tir rapide",
         itIT = "Rapid Fire",
         zhCN = "急速射击",
+    },
+    [5116] = {
+        enUS = "Concussive Shot",
+        deDE = "Erschütternder Schuss",
+        esES = "Disparo de concusión",
+        frFR = "Trait de choc",
+        itIT = "Concussive Shot",
+        zhCN = "震荡射击",
     },
     [5171] = {
         enUS = "Slice and Dice",

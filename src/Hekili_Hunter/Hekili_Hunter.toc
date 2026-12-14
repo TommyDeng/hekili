@@ -9,6 +9,7 @@
 ## Group: Hekili
 ## LoadOnDemand: 1
 ## X-Hekili-ContentAPI: 18
+## SavedVariables: HekiliHunterDB
 
 Locales\enUS.lua
 Locales\deDE.lua

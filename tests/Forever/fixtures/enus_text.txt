@@ -8174,6 +8174,39 @@ options.abilities.oath_of_light.toggle	values.interrupts	Interrupts
 options.abilities.oath_of_light.toggle	values.minor_cooldowns	Minor CDs
 options.abilities.oath_of_light.toggle	values.none	None
 options.abilities.oath_of_light.toggle	values.potions	Potions
+options.abilities.ooc_icon	name	退出战斗
+options.abilities.ooc_icon.boss	desc	If checked, the addon will not recommend 退出战斗 unless you are in a boss fight (or encounter).  If left unchecked, 退出战斗 can be recommended in any type of fight.
+options.abilities.ooc_icon.boss	name	Boss Encounter Only
+options.abilities.ooc_icon.clash	desc	If set above zero, the addon will pretend 退出战斗 has come off cooldown this much sooner than it actually has.  This can be helpful when an ability is very high priority and you want the addon to prefer it over abilities that are available sooner.
+options.abilities.ooc_icon.clash	name	Clash
+options.abilities.ooc_icon.disabled	desc	If checked, this ability will |cffff0000NEVER|r be recommended by the addon.  This can cause issues for some specializations, if other abilities depend on you using 退出战斗.
+options.abilities.ooc_icon.disabled	name	Disable 退出战斗
+options.abilities.ooc_icon.dotCap	desc	If set above zero, this ability will not be recommended when it has been applied to this number of targets (or more). If the aura is refreshable on your current target, this limit is ignored.\n\nSet to zero to ignore this limit.
+options.abilities.ooc_icon.dotCap	name	Maximum Applications
+options.abilities.ooc_icon.hasIcon	desc	If specified, the addon will attempt to load this texture instead of the default icon.  This can be a texture ID or a path to a texture file.\n\nLeave blank and press Enter to reset to the default icon.
+options.abilities.ooc_icon.hasIcon	name	Icon Replacement
+options.abilities.ooc_icon.keybind	desc	If specified, the addon will show this text in place of the auto-detected keybind text when recommending this ability.  This can be helpful if your keybinds are detected incorrectly or is found on multiple action bars.\n|cFFFFD100No keybind detected for this ability.|r
+options.abilities.ooc_icon.keybind	name	Override Keybind Text
+options.abilities.ooc_icon.lineBreak1	name	\032
+options.abilities.ooc_icon.noFeignedCooldown	desc	If checked |cFFFFD100and|r Cooldowns are Shown Separately |cFFFFD100and|r Cooldowns are enabled, the addon will |cFFFF0000NOT|r pretend your cooldown abilities are fully on cooldown.\n\nThis may help resolve scenarios where abilities become desynchronized due to behavior differences between the Cooldowns display and your other displays.\n\nSee |cFFFFD100Toggles|r > |cFFFFD100Cooldowns|r for the |cFFFFD100Cooldown: Show Separately|r feature.
+options.abilities.ooc_icon.noFeignedCooldown	name	|cFFFFD100(GLOBAL)|r When Cooldowns Shown Separately, Use Actual Cooldown
+options.abilities.ooc_icon.noIcon	desc	If specified, the addon will attempt to load this texture instead of the default icon.  This can be a texture ID or a path to a texture file.\n\nLeave blank and press Enter to reset to the default icon.
+options.abilities.ooc_icon.noIcon	name	Icon Replacement
+options.abilities.ooc_icon.targetMax	desc	If set above zero, the addon will only allow 退出战斗 to be recommended if there are this many detected enemies (or fewer).  All other action list conditions must also be met.\nSet to zero to ignore.
+options.abilities.ooc_icon.targetMax	name	Maximum Targets
+options.abilities.ooc_icon.targetMin	desc	If set above zero, the addon will only allow 退出战斗 to be recommended, if there are at least this many detected enemies.  All other action list conditions must also be met.\nSet to zero to ignore.
+options.abilities.ooc_icon.targetMin	name	Minimum Targets
+options.abilities.ooc_icon.toggle	desc	Specify a required toggle for this action to be used in the addon action list.  When toggled off, abilities are treated as unusable and the addon will pretend they are on cooldown (unless specified otherwise).
+options.abilities.ooc_icon.toggle	name	Require Toggle
+options.abilities.ooc_icon.toggle	values.cooldowns	Cooldowns
+options.abilities.ooc_icon.toggle	values.custom1	Custom 1
+options.abilities.ooc_icon.toggle	values.custom2	Custom 2
+options.abilities.ooc_icon.toggle	values.default	Default |cffffd100(none)|r
+options.abilities.ooc_icon.toggle	values.defensives	Defensives
+options.abilities.ooc_icon.toggle	values.interrupts	Interrupts
+options.abilities.ooc_icon.toggle	values.minor_cooldowns	Minor CDs
+options.abilities.ooc_icon.toggle	values.none	None
+options.abilities.ooc_icon.toggle	values.potions	Potions
 options.abilities.overpower	name	Spell 7384
 options.abilities.overpower.boss	desc	If checked, the addon will not recommend |T136000:0|t Spell 7384 unless you are in a boss fight (or encounter).  If left unchecked, |T136000:0|t Spell 7384 can be recommended in any type of fight.
 options.abilities.overpower.boss	name	Boss Encounter Only
@@ -25261,6 +25294,7 @@ options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	valu
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	values.mongoose_bite	|T136000:0|t Spell 1495
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	values.multi_shot	|T136000:0|t Spell 2643
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	values.natural_alignment_crystal	|T0:0|t [Item 19344]
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	values.ooc_icon	退出战斗
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	values.open_window	|T136243:0|t |cff00ccff[Open Window]|r
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	values.orb_of_darorahil	|T0:0|t [Item 15108]
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	values.orb_of_nohorahil	|T0:0|t [Item 15107]
@@ -25331,29 +25365,34 @@ options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	na
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0001	|cFFFFD1001.|r Spell 883 - |cFFFFD100|cffffd100!pet_out&!pet.dead&!talent.lone_wolf.enabled|r|r
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0002	|cFFFFD1002.|r Spell 982 - |cFFFFD100|cffffd100pet.dead|r|r
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0003	|cFFFFD1003.|r Spell 19263 - |cFFFFD100|cffffd100health.known&health.pct<=settings.deterrence_health|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0004	|cFFFFD1004.|r Spell 20594 - |cFFFFD100|cffffd100health.known&health.pct<=settings.stoneform_health|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0005	|cFFFFD1005.|r Spell 1299026 - |cFFFFD100|cffffd100health.known&health.pct<=settings.shatter_curse_health|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0006	|cFFFFD1006.|r |cff00ccff[Healthstone]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.healthstone_health|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0007	|cFFFFD1007.|r |cff00ccff[Healing Potion]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.healing_potion_health|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0008	|cFFFFD1008.|r |cff00ccff[Use Defensive Items]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.use_defensive_items_health|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r Spell 1259799 - |cFFFFD100|cffffd100time>=5|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r Spell 20572 - |cFFFFD100|cffffd100time>=5|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r Spell 20554 - |cFFFFD100|cffffd100time>=5|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r [Item 13965] - |cFFFFD100|cffffd100time>=5|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r Spell 19574 - |cFFFFD100|cffffd100time>=5|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 3045 - |cFFFFD100|cffffd100time>=5|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r [Item 12662] - |cFFFFD100|cffffd100time>=5|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r [Item 13444] - |cFFFFD100|cffffd100time>=5|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r |cff00ccff[Use Items]|r - |cFFFFD100|cffffd100time>=5|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 1130 - |cFFFFD100|cffffd100!debuff.hunters_mark.up|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 1978 - |cFFFFD100|cffffd100!debuff.serpent_sting.up|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0020	|cFFFF000020.|r restart_sequence - |cFFFFD100|cffffd100((settings.use_summon_hawk&settings.use_arcane_shot)&window.hha.done)|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0021	|cFFFF000021.|r sequence - |cFFFFD100|cffffd100(settings.use_summon_hawk&settings.use_arcane_shot)&time>0|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 1293241 - |cFFFFD100|cffffd100(settings.use_summon_hawk&!settings.use_arcane_shot)|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0023	|cFFFFD10023.|r Spell 3044 - |cFFFFD100|cffffd100(settings.use_arcane_shot&!settings.use_summon_hawk)|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0024	|cFFFFD10024.|r Spell 19434 - |cFFFFD100|cffffd100settings.use_aimed_shot|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0025	|cFFFFD10025.|r Spell 2643 - |cFFFFD100|cffffd100settings.use_multi_shot|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0026	|cFFFFD10026.|r Spell 3044 - |cFFFFD100|cffffd100!action.summon_hawk.known&target.outside8|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0004	|cFFFFD1004.|r 退出战斗 - |cFFFFD100|cffffd100settings.ooc_marker|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0005	|cFFFFD1005.|r Spell 20594 - |cFFFFD100|cffffd100health.known&health.pct<=settings.stoneform_health|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0006	|cFFFFD1006.|r Spell 1299026 - |cFFFFD100|cffffd100health.known&health.pct<=settings.shatter_curse_health|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0007	|cFFFFD1007.|r |cff00ccff[Healthstone]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.healthstone_health|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0008	|cFFFFD1008.|r |cff00ccff[Healing Potion]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.healing_potion_health|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r |cff00ccff[Use Defensive Items]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.use_defensive_items_health|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r Spell 1259799 - |cFFFFD100|cffffd100time>=5|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r Spell 20572 - |cFFFFD100|cffffd100time>=5|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r Spell 20554 - |cFFFFD100|cffffd100time>=5|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r [Item 13965] - |cFFFFD100|cffffd100time>=5|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 19574 - |cFFFFD100|cffffd100time>=5|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 3045 - |cFFFFD100|cffffd100time>=5|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r [Item 12662] - |cFFFFD100|cffffd100time>=5|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r [Item 13444] - |cFFFFD100|cffffd100time>=5|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r |cff00ccff[Use Items]|r - |cFFFFD100|cffffd100time>=5|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 2973 - |cFFFFD100|cffffd100settings.melee_when_close&target.maxR<=5|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 1495 - |cFFFFD100|cffffd100settings.melee_when_close&target.maxR<=5|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 2974 - |cFFFFD100|cffffd100settings.melee_when_close&target.maxR<=5&!debuff.wing_clip.up|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 5116 - |cFFFFD100|cffffd100settings.slow_chasers&target_chasing&target.outside8&!debuff.concussive_shot.up|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0023	|cFFFFD10023.|r Spell 1130 - |cFFFFD100|cffffd100!debuff.hunters_mark.up|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0024	|cFFFFD10024.|r Spell 1978 - |cFFFFD100|cffffd100!debuff.serpent_sting.up|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0025	|cFFFF000025.|r restart_sequence - |cFFFFD100|cffffd100((settings.use_summon_hawk&settings.use_arcane_shot)&window.hha.done)|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0026	|cFFFF000026.|r sequence - |cFFFFD100|cffffd100(settings.use_summon_hawk&settings.use_arcane_shot)&time>0|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0027	|cFFFFD10027.|r Spell 1293241 - |cFFFFD100|cffffd100(settings.use_summon_hawk&!settings.use_arcane_shot)|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0028	|cFFFFD10028.|r Spell 3044 - |cFFFFD100|cffffd100(settings.use_arcane_shot&!settings.use_summon_hawk)|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0029	|cFFFFD10029.|r Spell 19434 - |cFFFFD100|cffffd100settings.use_aimed_shot|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0030	|cFFFFD10030.|r Spell 2643 - |cFFFFD100|cffffd100settings.use_multi_shot|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0031	|cFFFFD10031.|r Spell 3044 - |cFFFFD100|cffffd100!action.summon_hawk.known&target.outside8|r|r
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	name	Action Name
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
@@ -25465,6 +25504,7 @@ options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	values.mongoose_bite	|T136000:0|t Spell 1495
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	values.multi_shot	|T136000:0|t Spell 2643
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	values.natural_alignment_crystal	|T0:0|t [Item 19344]
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	values.ooc_icon	退出战斗
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	values.open_window	|T136243:0|t |cff00ccff[Open Window]|r
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	values.orb_of_darorahil	|T0:0|t [Item 15108]
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	values.orb_of_nohorahil	|T0:0|t [Item 15107]
@@ -25539,6 +25579,7 @@ options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.buff_name	v
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.buff_name	values.aspect_of_the_pack	|T136000:0|t Spell 13159
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.buff_name	values.aspect_of_the_viper	|T136000:0|t Spell 415423
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.buff_name	values.bestial_wrath	|T136000:0|t Spell 19574
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.buff_name	values.concussive_shot	|T136000:0|t Spell 5116
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.buff_name	values.cryptstalker_2pc	|T136000:0|t Spell 28755
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.buff_name	values.cryptstalker_8pc	|T136000:0|t Spell 28751
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.buff_name	values.dazed	|T136000:0|t Spell 15571
@@ -25560,6 +25601,7 @@ options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.buff_name	v
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.buff_name	values.scatter_shot	|T136000:0|t Spell 1324499
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.buff_name	values.serpent_sting	|T136000:0|t Spell 1978
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.buff_name	values.strider_kick	|T136000:0|t Spell 1317257
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.buff_name	values.wing_clip	|T136000:0|t Spell 2974
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.caption	desc	Captions are |cFFFF0000very|r short descriptions that can appear on the icon of a recommended ability.\n\nThis can be useful for understanding why an ability was recommended at a particular time.\n\nRequires Captions to be enabled on each display.
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.caption	name	Caption
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.condHeader	name	Condition
@@ -25686,8 +25728,10 @@ options.packs.beast_mastery.core	name	Specialization Settings
 options.packs.beast_mastery.core.activate	desc	Recommend for Beast Mastery from now on. The choice is kept for your current talent tree: a talent swap to another tree activates the specialization chosen for that one (also |cFFFFD100/hekili spec name|r).
 options.packs.beast_mastery.core.activate	name	Activate Beast Mastery
 options.packs.beast_mastery.core.activeMarker	name	|cFFFFD100Active|r
-options.packs.beast_mastery.core.beast_masterySection7	name	Rotation
-options.packs.beast_mastery.core.beast_masterySectionText7	name	Which shots the priority recommends.
+options.packs.beast_mastery.core.beast_masterySection12	name	Rotation
+options.packs.beast_mastery.core.beast_masterySection7	name	Tweaks
+options.packs.beast_mastery.core.beast_masterySectionText12	name	Which shots the priority recommends.
+options.packs.beast_mastery.core.beast_masterySectionText7	name	Personal additions to the priorities.
 options.packs.beast_mastery.core.deterrence_health	desc	Recommend Spell 19263 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.beast_mastery.core.deterrence_health	name	Spell 19263 Threshold
 options.packs.beast_mastery.core.disableSpacer	name	\032
@@ -25697,6 +25741,10 @@ options.packs.beast_mastery.core.healing_potion_health	desc	Recommend Healing Po
 options.packs.beast_mastery.core.healing_potion_health	name	Healing Potion Threshold
 options.packs.beast_mastery.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.beast_mastery.core.healthstone_health	name	Healthstone Threshold
+options.packs.beast_mastery.core.melee_when_close	desc	Within 5 yards, recommends Spell 2973, Spell 1495 and Spell 2974.
+options.packs.beast_mastery.core.melee_when_close	name	Melee When the Target Is Close
+options.packs.beast_mastery.core.ooc_marker	desc	Shows a white 退出战斗 icon first (after any pet or buff the priority still wants) out of combat with no live enemy targeted, and whenever nothing is targeted, in combat too. Out of combat with an enemy targeted, the opener stays first.
+options.packs.beast_mastery.core.ooc_marker	name	Show Out of Combat
 options.packs.beast_mastery.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.beast_mastery.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.beast_mastery.core.package	name	Priority
@@ -25707,8 +25755,14 @@ options.packs.beast_mastery.core.potion	name	Potion
 options.packs.beast_mastery.core.potion	values.default	|T967533:0|t |cFFFFD100Default|r
 options.packs.beast_mastery.core.prefHeader	name	|W|T132164:0::::64:64:4:60:4:60|t Beast Mastery|w Preferences
 options.packs.beast_mastery.core.prefSpacer	name	\032
+options.packs.beast_mastery.core.remember_sting_immune	desc	After Spell 1978 is immune on a creature, never recommends it there again (saved across reloads). /hekimmune lists them; /hekimmune clear forgets them.
+options.packs.beast_mastery.core.remember_sting_immune	name	Remember Spell 1978 Immunity
 options.packs.beast_mastery.core.shatter_curse_health	desc	Recommend Spell 1299026 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.beast_mastery.core.shatter_curse_health	name	Spell 1299026 Threshold
+options.packs.beast_mastery.core.skip_sting_by_type	desc	Never recommends Spell 1978 when the target is an elemental or a mechanical (types that are often immune).
+options.packs.beast_mastery.core.skip_sting_by_type	name	No Spell 1978 on Immune Types
+options.packs.beast_mastery.core.slow_chasers	desc	When the target runs at you from range, recommends Spell 5116.
+options.packs.beast_mastery.core.slow_chasers	name	Slow a Charging Target
 options.packs.beast_mastery.core.stoneform_health	desc	Recommend Spell 20594 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.beast_mastery.core.stoneform_health	name	Spell 20594 Threshold
 options.packs.beast_mastery.core.use_aimed_shot	desc	Recommends Spell 19434 in the rotation.
@@ -33876,6 +33930,7 @@ options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	values
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	values.mongoose_bite	|T136000:0|t Spell 1495
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	values.multi_shot	|T136000:0|t Spell 2643
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	values.natural_alignment_crystal	|T0:0|t [Item 19344]
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	values.ooc_icon	退出战斗
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	values.open_window	|T136243:0|t |cff00ccff[Open Window]|r
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	values.orb_of_darorahil	|T0:0|t [Item 15108]
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	values.orb_of_nohorahil	|T0:0|t [Item 15107]
@@ -34079,6 +34134,7 @@ options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	v
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	values.mongoose_bite	|T136000:0|t Spell 1495
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	values.multi_shot	|T136000:0|t Spell 2643
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	values.natural_alignment_crystal	|T0:0|t [Item 19344]
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	values.ooc_icon	退出战斗
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	values.open_window	|T136243:0|t |cff00ccff[Open Window]|r
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	values.orb_of_darorahil	|T0:0|t [Item 15108]
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	values.orb_of_nohorahil	|T0:0|t [Item 15107]
@@ -34153,6 +34209,7 @@ options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.buff_name	val
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.buff_name	values.aspect_of_the_pack	|T136000:0|t Spell 13159
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.buff_name	values.aspect_of_the_viper	|T136000:0|t Spell 415423
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.buff_name	values.bestial_wrath	|T136000:0|t Spell 19574
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.buff_name	values.concussive_shot	|T136000:0|t Spell 5116
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.buff_name	values.cryptstalker_2pc	|T136000:0|t Spell 28755
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.buff_name	values.cryptstalker_8pc	|T136000:0|t Spell 28751
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.buff_name	values.dazed	|T136000:0|t Spell 15571
@@ -34174,6 +34231,7 @@ options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.buff_name	val
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.buff_name	values.scatter_shot	|T136000:0|t Spell 1324499
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.buff_name	values.serpent_sting	|T136000:0|t Spell 1978
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.buff_name	values.strider_kick	|T136000:0|t Spell 1317257
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.buff_name	values.wing_clip	|T136000:0|t Spell 2974
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.caption	desc	Captions are |cFFFF0000very|r short descriptions that can appear on the icon of a recommended ability.\n\nThis can be useful for understanding why an ability was recommended at a particular time.\n\nRequires Captions to be enabled on each display.
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.caption	name	Caption
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.condHeader	name	Condition
@@ -34309,8 +34367,10 @@ options.packs.marksmanship.core.healing_potion_health	desc	Recommend Healing Pot
 options.packs.marksmanship.core.healing_potion_health	name	Healing Potion Threshold
 options.packs.marksmanship.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.marksmanship.core.healthstone_health	name	Healthstone Threshold
-options.packs.marksmanship.core.marksmanshipSection7	name	Rotation
-options.packs.marksmanship.core.marksmanshipSectionText7	name	Which shots the priority recommends.
+options.packs.marksmanship.core.marksmanshipSection7	name	Tweaks
+options.packs.marksmanship.core.marksmanshipSection9	name	Rotation
+options.packs.marksmanship.core.marksmanshipSectionText7	name	Personal additions to the priorities.
+options.packs.marksmanship.core.marksmanshipSectionText9	name	Which shots the priority recommends.
 options.packs.marksmanship.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.marksmanship.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.marksmanship.core.package	name	Priority
@@ -34321,8 +34381,12 @@ options.packs.marksmanship.core.potion	name	Potion
 options.packs.marksmanship.core.potion	values.default	|T967533:0|t |cFFFFD100Default|r
 options.packs.marksmanship.core.prefHeader	name	|W|T132222:0::::64:64:4:60:4:60|t Marksmanship|w Preferences
 options.packs.marksmanship.core.prefSpacer	name	\032
+options.packs.marksmanship.core.remember_sting_immune	desc	After Spell 1978 is immune on a creature, never recommends it there again (saved across reloads). /hekimmune lists them; /hekimmune clear forgets them.
+options.packs.marksmanship.core.remember_sting_immune	name	Remember Spell 1978 Immunity
 options.packs.marksmanship.core.shatter_curse_health	desc	Recommend Spell 1299026 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.marksmanship.core.shatter_curse_health	name	Spell 1299026 Threshold
+options.packs.marksmanship.core.skip_sting_by_type	desc	Never recommends Spell 1978 when the target is an elemental or a mechanical (types that are often immune).
+options.packs.marksmanship.core.skip_sting_by_type	name	No Spell 1978 on Immune Types
 options.packs.marksmanship.core.stoneform_health	desc	Recommend Spell 20594 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.marksmanship.core.stoneform_health	name	Spell 20594 Threshold
 options.packs.marksmanship.core.use_aimed_shot	desc	Recommends Spell 19434 in the rotation.
@@ -38383,6 +38447,7 @@ options.packs.survival.Survival (wowsims.com).lists.action	values.molten_heart_o
 options.packs.survival.Survival (wowsims.com).lists.action	values.mongoose_bite	|T136000:0|t Spell 1495
 options.packs.survival.Survival (wowsims.com).lists.action	values.multi_shot	|T136000:0|t Spell 2643
 options.packs.survival.Survival (wowsims.com).lists.action	values.natural_alignment_crystal	|T0:0|t [Item 19344]
+options.packs.survival.Survival (wowsims.com).lists.action	values.ooc_icon	退出战斗
 options.packs.survival.Survival (wowsims.com).lists.action	values.open_window	|T136243:0|t |cff00ccff[Open Window]|r
 options.packs.survival.Survival (wowsims.com).lists.action	values.orb_of_darorahil	|T0:0|t [Item 15108]
 options.packs.survival.Survival (wowsims.com).lists.action	values.orb_of_nohorahil	|T0:0|t [Item 15107]
@@ -38619,6 +38684,7 @@ options.packs.survival.Survival (wowsims.com).lists.action_name	values.molten_he
 options.packs.survival.Survival (wowsims.com).lists.action_name	values.mongoose_bite	|T136000:0|t Spell 1495
 options.packs.survival.Survival (wowsims.com).lists.action_name	values.multi_shot	|T136000:0|t Spell 2643
 options.packs.survival.Survival (wowsims.com).lists.action_name	values.natural_alignment_crystal	|T0:0|t [Item 19344]
+options.packs.survival.Survival (wowsims.com).lists.action_name	values.ooc_icon	退出战斗
 options.packs.survival.Survival (wowsims.com).lists.action_name	values.open_window	|T136243:0|t |cff00ccff[Open Window]|r
 options.packs.survival.Survival (wowsims.com).lists.action_name	values.orb_of_darorahil	|T0:0|t [Item 15108]
 options.packs.survival.Survival (wowsims.com).lists.action_name	values.orb_of_nohorahil	|T0:0|t [Item 15107]
@@ -38693,6 +38759,7 @@ options.packs.survival.Survival (wowsims.com).lists.buff_name	values.aspect_of_t
 options.packs.survival.Survival (wowsims.com).lists.buff_name	values.aspect_of_the_pack	|T136000:0|t Spell 13159
 options.packs.survival.Survival (wowsims.com).lists.buff_name	values.aspect_of_the_viper	|T136000:0|t Spell 415423
 options.packs.survival.Survival (wowsims.com).lists.buff_name	values.bestial_wrath	|T136000:0|t Spell 19574
+options.packs.survival.Survival (wowsims.com).lists.buff_name	values.concussive_shot	|T136000:0|t Spell 5116
 options.packs.survival.Survival (wowsims.com).lists.buff_name	values.cryptstalker_2pc	|T136000:0|t Spell 28755
 options.packs.survival.Survival (wowsims.com).lists.buff_name	values.cryptstalker_8pc	|T136000:0|t Spell 28751
 options.packs.survival.Survival (wowsims.com).lists.buff_name	values.dazed	|T136000:0|t Spell 15571
@@ -38714,6 +38781,7 @@ options.packs.survival.Survival (wowsims.com).lists.buff_name	values.resourceful
 options.packs.survival.Survival (wowsims.com).lists.buff_name	values.scatter_shot	|T136000:0|t Spell 1324499
 options.packs.survival.Survival (wowsims.com).lists.buff_name	values.serpent_sting	|T136000:0|t Spell 1978
 options.packs.survival.Survival (wowsims.com).lists.buff_name	values.strider_kick	|T136000:0|t Spell 1317257
+options.packs.survival.Survival (wowsims.com).lists.buff_name	values.wing_clip	|T136000:0|t Spell 2974
 options.packs.survival.Survival (wowsims.com).lists.caption	desc	Captions are |cFFFF0000very|r short descriptions that can appear on the icon of a recommended ability.\n\nThis can be useful for understanding why an ability was recommended at a particular time.\n\nRequires Captions to be enabled on each display.
 options.packs.survival.Survival (wowsims.com).lists.caption	name	Caption
 options.packs.survival.Survival (wowsims.com).lists.condHeader	name	Condition
@@ -38953,6 +39021,7 @@ options.packs.survival.Survival Melee (wowsims.com).lists.action	values.molten_h
 options.packs.survival.Survival Melee (wowsims.com).lists.action	values.mongoose_bite	|T136000:0|t Spell 1495
 options.packs.survival.Survival Melee (wowsims.com).lists.action	values.multi_shot	|T136000:0|t Spell 2643
 options.packs.survival.Survival Melee (wowsims.com).lists.action	values.natural_alignment_crystal	|T0:0|t [Item 19344]
+options.packs.survival.Survival Melee (wowsims.com).lists.action	values.ooc_icon	退出战斗
 options.packs.survival.Survival Melee (wowsims.com).lists.action	values.open_window	|T136243:0|t |cff00ccff[Open Window]|r
 options.packs.survival.Survival Melee (wowsims.com).lists.action	values.orb_of_darorahil	|T0:0|t [Item 15108]
 options.packs.survival.Survival Melee (wowsims.com).lists.action	values.orb_of_nohorahil	|T0:0|t [Item 15107]
@@ -39159,6 +39228,7 @@ options.packs.survival.Survival Melee (wowsims.com).lists.action_name	values.mol
 options.packs.survival.Survival Melee (wowsims.com).lists.action_name	values.mongoose_bite	|T136000:0|t Spell 1495
 options.packs.survival.Survival Melee (wowsims.com).lists.action_name	values.multi_shot	|T136000:0|t Spell 2643
 options.packs.survival.Survival Melee (wowsims.com).lists.action_name	values.natural_alignment_crystal	|T0:0|t [Item 19344]
+options.packs.survival.Survival Melee (wowsims.com).lists.action_name	values.ooc_icon	退出战斗
 options.packs.survival.Survival Melee (wowsims.com).lists.action_name	values.open_window	|T136243:0|t |cff00ccff[Open Window]|r
 options.packs.survival.Survival Melee (wowsims.com).lists.action_name	values.orb_of_darorahil	|T0:0|t [Item 15108]
 options.packs.survival.Survival Melee (wowsims.com).lists.action_name	values.orb_of_nohorahil	|T0:0|t [Item 15107]
@@ -39233,6 +39303,7 @@ options.packs.survival.Survival Melee (wowsims.com).lists.buff_name	values.aspec
 options.packs.survival.Survival Melee (wowsims.com).lists.buff_name	values.aspect_of_the_pack	|T136000:0|t Spell 13159
 options.packs.survival.Survival Melee (wowsims.com).lists.buff_name	values.aspect_of_the_viper	|T136000:0|t Spell 415423
 options.packs.survival.Survival Melee (wowsims.com).lists.buff_name	values.bestial_wrath	|T136000:0|t Spell 19574
+options.packs.survival.Survival Melee (wowsims.com).lists.buff_name	values.concussive_shot	|T136000:0|t Spell 5116
 options.packs.survival.Survival Melee (wowsims.com).lists.buff_name	values.cryptstalker_2pc	|T136000:0|t Spell 28755
 options.packs.survival.Survival Melee (wowsims.com).lists.buff_name	values.cryptstalker_8pc	|T136000:0|t Spell 28751
 options.packs.survival.Survival Melee (wowsims.com).lists.buff_name	values.dazed	|T136000:0|t Spell 15571
@@ -39254,6 +39325,7 @@ options.packs.survival.Survival Melee (wowsims.com).lists.buff_name	values.resou
 options.packs.survival.Survival Melee (wowsims.com).lists.buff_name	values.scatter_shot	|T136000:0|t Spell 1324499
 options.packs.survival.Survival Melee (wowsims.com).lists.buff_name	values.serpent_sting	|T136000:0|t Spell 1978
 options.packs.survival.Survival Melee (wowsims.com).lists.buff_name	values.strider_kick	|T136000:0|t Spell 1317257
+options.packs.survival.Survival Melee (wowsims.com).lists.buff_name	values.wing_clip	|T136000:0|t Spell 2974
 options.packs.survival.Survival Melee (wowsims.com).lists.caption	desc	Captions are |cFFFF0000very|r short descriptions that can appear on the icon of a recommended ability.\n\nThis can be useful for understanding why an ability was recommended at a particular time.\n\nRequires Captions to be enabled on each display.
 options.packs.survival.Survival Melee (wowsims.com).lists.caption	name	Caption
 options.packs.survival.Survival Melee (wowsims.com).lists.condHeader	name	Condition
@@ -39495,6 +39567,7 @@ options.packs.survival.Survival Turret (wowsims.com).lists.action	values.molten_
 options.packs.survival.Survival Turret (wowsims.com).lists.action	values.mongoose_bite	|T136000:0|t Spell 1495
 options.packs.survival.Survival Turret (wowsims.com).lists.action	values.multi_shot	|T136000:0|t Spell 2643
 options.packs.survival.Survival Turret (wowsims.com).lists.action	values.natural_alignment_crystal	|T0:0|t [Item 19344]
+options.packs.survival.Survival Turret (wowsims.com).lists.action	values.ooc_icon	退出战斗
 options.packs.survival.Survival Turret (wowsims.com).lists.action	values.open_window	|T136243:0|t |cff00ccff[Open Window]|r
 options.packs.survival.Survival Turret (wowsims.com).lists.action	values.orb_of_darorahil	|T0:0|t [Item 15108]
 options.packs.survival.Survival Turret (wowsims.com).lists.action	values.orb_of_nohorahil	|T0:0|t [Item 15107]
@@ -39698,6 +39771,7 @@ options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.mo
 options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.mongoose_bite	|T136000:0|t Spell 1495
 options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.multi_shot	|T136000:0|t Spell 2643
 options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.natural_alignment_crystal	|T0:0|t [Item 19344]
+options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.ooc_icon	退出战斗
 options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.open_window	|T136243:0|t |cff00ccff[Open Window]|r
 options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.orb_of_darorahil	|T0:0|t [Item 15108]
 options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.orb_of_nohorahil	|T0:0|t [Item 15107]
@@ -39772,6 +39846,7 @@ options.packs.survival.Survival Turret (wowsims.com).lists.buff_name	values.aspe
 options.packs.survival.Survival Turret (wowsims.com).lists.buff_name	values.aspect_of_the_pack	|T136000:0|t Spell 13159
 options.packs.survival.Survival Turret (wowsims.com).lists.buff_name	values.aspect_of_the_viper	|T136000:0|t Spell 415423
 options.packs.survival.Survival Turret (wowsims.com).lists.buff_name	values.bestial_wrath	|T136000:0|t Spell 19574
+options.packs.survival.Survival Turret (wowsims.com).lists.buff_name	values.concussive_shot	|T136000:0|t Spell 5116
 options.packs.survival.Survival Turret (wowsims.com).lists.buff_name	values.cryptstalker_2pc	|T136000:0|t Spell 28755
 options.packs.survival.Survival Turret (wowsims.com).lists.buff_name	values.cryptstalker_8pc	|T136000:0|t Spell 28751
 options.packs.survival.Survival Turret (wowsims.com).lists.buff_name	values.dazed	|T136000:0|t Spell 15571
@@ -39793,6 +39868,7 @@ options.packs.survival.Survival Turret (wowsims.com).lists.buff_name	values.reso
 options.packs.survival.Survival Turret (wowsims.com).lists.buff_name	values.scatter_shot	|T136000:0|t Spell 1324499
 options.packs.survival.Survival Turret (wowsims.com).lists.buff_name	values.serpent_sting	|T136000:0|t Spell 1978
 options.packs.survival.Survival Turret (wowsims.com).lists.buff_name	values.strider_kick	|T136000:0|t Spell 1317257
+options.packs.survival.Survival Turret (wowsims.com).lists.buff_name	values.wing_clip	|T136000:0|t Spell 2974
 options.packs.survival.Survival Turret (wowsims.com).lists.caption	desc	Captions are |cFFFF0000very|r short descriptions that can appear on the icon of a recommended ability.\n\nThis can be useful for understanding why an ability was recommended at a particular time.\n\nRequires Captions to be enabled on each display.
 options.packs.survival.Survival Turret (wowsims.com).lists.caption	name	Caption
 options.packs.survival.Survival Turret (wowsims.com).lists.condHeader	name	Condition
@@ -39942,14 +40018,20 @@ options.packs.survival.core.prefHeader	name	|W|T132215:0::::64:64:4:60:4:60|t Su
 options.packs.survival.core.prefSpacer	name	\032
 options.packs.survival.core.rapid_fire_at_pull	desc	Opens the fight with Spell 3045; off, Spell 3045 waits 5 seconds into the fight.
 options.packs.survival.core.rapid_fire_at_pull	name	Spell 3045 at the Pull
+options.packs.survival.core.remember_sting_immune	desc	After Spell 1978 is immune on a creature, never recommends it there again (saved across reloads). /hekimmune lists them; /hekimmune clear forgets them.
+options.packs.survival.core.remember_sting_immune	name	Remember Spell 1978 Immunity
 options.packs.survival.core.shatter_curse_health	desc	Recommend Spell 1299026 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.survival.core.shatter_curse_health	name	Spell 1299026 Threshold
+options.packs.survival.core.skip_sting_by_type	desc	Never recommends Spell 1978 when the target is an elemental or a mechanical (types that are often immune).
+options.packs.survival.core.skip_sting_by_type	name	No Spell 1978 on Immune Types
 options.packs.survival.core.stoneform_health	desc	Recommend Spell 20594 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.survival.core.stoneform_health	name	Spell 20594 Threshold
-options.packs.survival.core.survivalSection12	name	Opener
-options.packs.survival.core.survivalSection7	name	Rotation
-options.packs.survival.core.survivalSectionText12	name	How the priority starts the fight.
-options.packs.survival.core.survivalSectionText7	name	Which shots the priority recommends.
+options.packs.survival.core.survivalSection14	name	Opener
+options.packs.survival.core.survivalSection7	name	Tweaks
+options.packs.survival.core.survivalSection9	name	Rotation
+options.packs.survival.core.survivalSectionText14	name	How the priority starts the fight.
+options.packs.survival.core.survivalSectionText7	name	Personal additions to the priorities.
+options.packs.survival.core.survivalSectionText9	name	Which shots the priority recommends.
 options.packs.survival.core.use_aimed_shot	desc	Recommends Spell 19434 in the rotation.
 options.packs.survival.core.use_aimed_shot	name	Use Spell 19434
 options.packs.survival.core.use_arcane_shot	desc	Recommends Spell 3044 in the rotation.
@@ -40163,7 +40245,7 @@ options.toggles.troubleshooting.snapshot.key	name	Snapshot
 ~message	/hekili help	Specialization Settings for Arms:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_defensive_items_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100sunder_armor|r = |cFF00B4FFhelp|r, one of: none, help, maintain\n - |cFFFFD100heroic_strike_rage|r = |cFF00FF0090.00|r, min: 0.00, max: 100.00\n - |cFFFFD100cleave_rage|r = |cFF00FF0040.00|r, min: 0.00, max: 100.00\n - |cFFFFD100wowsims_recklessness|r = |cFFFF0000OFF|r (Use Spell 1719)\n - |cFFFFD100wowsims_stance_dance|r = |cFF00FF00ON|r (Stance Dance)\n - |cFFFFD100maintain_thunder_clap|r = |cFFFF0000OFF|r (Maintain Spell 6343)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec maintain_thunder_clap|r\n - Enable: |cFFFFD100/hek set spec maintain_thunder_clap on|r\n - Disable: |cFFFFD100/hek set spec maintain_thunder_clap off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec cleave_rage #|r ( 0-100)\n\n
 ~message	/hekili help	Specialization Settings for Assassination:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_defensive_items_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100evasion_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_backstab|r = |cFFFF0000OFF|r (Use Spell 53)\n - |cFFFFD100use_expose_armor|r = |cFFFF0000OFF|r (Use Spell 8647)\n - |cFFFFD100start_in_stealth|r = |cFFFF0000OFF|r (Start in Spell 1784)\n - |cFFFFD100use_ambush_opener|r = |cFFFF0000OFF|r (Use Spell 8676 Opener)\n - |cFFFFD100use_vanish_for_damage|r = |cFF00FF00ON|r (Use Spell 1856 for Damage)\n - |cFFFFD100prio_slice_and_dice|r = |cFFFF0000OFF|r (Prioritise Spell 5171)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec prio_slice_and_dice|r\n - Enable: |cFFFFD100/hek set spec prio_slice_and_dice on|r\n - Disable: |cFFFFD100/hek set spec prio_slice_and_dice off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec evasion_health #|r ( 1-100)\n\n
 ~message	/hekili help	Specialization Settings for Balance:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_defensive_items_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100barkskin_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec barkskin_health #|r ( 1-100)\n\n
-~message	/hekili help	Specialization Settings for Beast Mastery:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_defensive_items_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100deterrence_health|r = |cFF00FF0035.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_multi_shot|r = |cFFFF0000OFF|r (Use Spell 2643)\n - |cFFFFD100use_aimed_shot|r = |cFF00FF00ON|r (Use Spell 19434)\n - |cFFFFD100use_summon_hawk|r = |cFF00FF00ON|r (Use Spell 1293241)\n - |cFFFFD100use_arcane_shot|r = |cFF00FF00ON|r (Use Spell 3044)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec use_arcane_shot|r\n - Enable: |cFFFFD100/hek set spec use_arcane_shot on|r\n - Disable: |cFFFFD100/hek set spec use_arcane_shot off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec deterrence_health #|r ( 1-100)\n\n
+~message	/hekili help	Specialization Settings for Beast Mastery:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_defensive_items_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100deterrence_health|r = |cFF00FF0035.00|r, min: 1.00, max: 100.00\n - |cFFFFD100remember_sting_immune|r = |cFF00FF00ON|r (Remember Spell 1978 Immunity)\n - |cFFFFD100skip_sting_by_type|r = |cFF00FF00ON|r (No Spell 1978 on Immune Types)\n - |cFFFFD100melee_when_close|r = |cFF00FF00ON|r (Melee When the Target Is Close)\n - |cFFFFD100slow_chasers|r = |cFF00FF00ON|r (Slow a Charging Target)\n - |cFFFFD100ooc_marker|r = |cFF00FF00ON|r (Show Out of Combat)\n - |cFFFFD100use_multi_shot|r = |cFFFF0000OFF|r (Use Spell 2643)\n - |cFFFFD100use_aimed_shot|r = |cFF00FF00ON|r (Use Spell 19434)\n - |cFFFFD100use_summon_hawk|r = |cFF00FF00ON|r (Use Spell 1293241)\n - |cFFFFD100use_arcane_shot|r = |cFF00FF00ON|r (Use Spell 3044)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec use_arcane_shot|r\n - Enable: |cFFFFD100/hek set spec use_arcane_shot on|r\n - Disable: |cFFFFD100/hek set spec use_arcane_shot off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec deterrence_health #|r ( 1-100)\n\n
 ~message	/hekili help	Specialization Settings for Elemental:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_defensive_items_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec use_defensive_items_health #|r ( 1-100)\n\n
 ~message	/hekili help	Specialization Settings for Protection:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_defensive_items_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100divine_shield_health|r = |cFF00FF0020.00|r, min: 1.00, max: 100.00\n - |cFFFFD100divine_protection_health|r = |cFF00FF0020.00|r, min: 1.00, max: 100.00\n - |cFFFFD100lay_on_hands_health|r = |cFF00FF0015.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec lay_on_hands_health #|r ( 1-100)\n\n
 ~message	/hekili help	Specialization Settings for Shadow:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_defensive_items_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100prefer_starshards|r = |cFFFF0000OFF|r (Prefer Spell 10797)\n - |cFFFFD100power_word_shield_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec prefer_starshards|r\n - Enable: |cFFFFD100/hek set spec prefer_starshards on|r\n - Disable: |cFFFFD100/hek set spec prefer_starshards off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec power_word_shield_health #|r ( 1-100)\n\n
@@ -40191,7 +40273,7 @@ options.toggles.troubleshooting.snapshot.key	name	Snapshot
 ~message	/hekili set	Specialization Settings for Arms:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_defensive_items_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100sunder_armor|r = |cFF00B4FFhelp|r, one of: none, help, maintain\n - |cFFFFD100heroic_strike_rage|r = |cFF00FF0090.00|r, min: 0.00, max: 100.00\n - |cFFFFD100cleave_rage|r = |cFF00FF0040.00|r, min: 0.00, max: 100.00\n - |cFFFFD100wowsims_recklessness|r = |cFFFF0000OFF|r (Use Spell 1719)\n - |cFFFFD100wowsims_stance_dance|r = |cFF00FF00ON|r (Stance Dance)\n - |cFFFFD100maintain_thunder_clap|r = |cFFFF0000OFF|r (Maintain Spell 6343)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec maintain_thunder_clap|r\n - Enable: |cFFFFD100/hek set spec maintain_thunder_clap on|r\n - Disable: |cFFFFD100/hek set spec maintain_thunder_clap off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec cleave_rage #|r ( 0-100)\n\n
 ~message	/hekili set	Specialization Settings for Assassination:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_defensive_items_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100evasion_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_backstab|r = |cFFFF0000OFF|r (Use Spell 53)\n - |cFFFFD100use_expose_armor|r = |cFFFF0000OFF|r (Use Spell 8647)\n - |cFFFFD100start_in_stealth|r = |cFFFF0000OFF|r (Start in Spell 1784)\n - |cFFFFD100use_ambush_opener|r = |cFFFF0000OFF|r (Use Spell 8676 Opener)\n - |cFFFFD100use_vanish_for_damage|r = |cFF00FF00ON|r (Use Spell 1856 for Damage)\n - |cFFFFD100prio_slice_and_dice|r = |cFFFF0000OFF|r (Prioritise Spell 5171)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec prio_slice_and_dice|r\n - Enable: |cFFFFD100/hek set spec prio_slice_and_dice on|r\n - Disable: |cFFFFD100/hek set spec prio_slice_and_dice off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec evasion_health #|r ( 1-100)\n\n
 ~message	/hekili set	Specialization Settings for Balance:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_defensive_items_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100barkskin_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec barkskin_health #|r ( 1-100)\n\n
-~message	/hekili set	Specialization Settings for Beast Mastery:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_defensive_items_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100deterrence_health|r = |cFF00FF0035.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_multi_shot|r = |cFFFF0000OFF|r (Use Spell 2643)\n - |cFFFFD100use_aimed_shot|r = |cFF00FF00ON|r (Use Spell 19434)\n - |cFFFFD100use_summon_hawk|r = |cFF00FF00ON|r (Use Spell 1293241)\n - |cFFFFD100use_arcane_shot|r = |cFF00FF00ON|r (Use Spell 3044)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec use_arcane_shot|r\n - Enable: |cFFFFD100/hek set spec use_arcane_shot on|r\n - Disable: |cFFFFD100/hek set spec use_arcane_shot off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec deterrence_health #|r ( 1-100)\n\n
+~message	/hekili set	Specialization Settings for Beast Mastery:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_defensive_items_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100deterrence_health|r = |cFF00FF0035.00|r, min: 1.00, max: 100.00\n - |cFFFFD100remember_sting_immune|r = |cFF00FF00ON|r (Remember Spell 1978 Immunity)\n - |cFFFFD100skip_sting_by_type|r = |cFF00FF00ON|r (No Spell 1978 on Immune Types)\n - |cFFFFD100melee_when_close|r = |cFF00FF00ON|r (Melee When the Target Is Close)\n - |cFFFFD100slow_chasers|r = |cFF00FF00ON|r (Slow a Charging Target)\n - |cFFFFD100ooc_marker|r = |cFF00FF00ON|r (Show Out of Combat)\n - |cFFFFD100use_multi_shot|r = |cFFFF0000OFF|r (Use Spell 2643)\n - |cFFFFD100use_aimed_shot|r = |cFF00FF00ON|r (Use Spell 19434)\n - |cFFFFD100use_summon_hawk|r = |cFF00FF00ON|r (Use Spell 1293241)\n - |cFFFFD100use_arcane_shot|r = |cFF00FF00ON|r (Use Spell 3044)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec use_arcane_shot|r\n - Enable: |cFFFFD100/hek set spec use_arcane_shot on|r\n - Disable: |cFFFFD100/hek set spec use_arcane_shot off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec deterrence_health #|r ( 1-100)\n\n
 ~message	/hekili set	Specialization Settings for Elemental:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_defensive_items_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec use_defensive_items_health #|r ( 1-100)\n\n
 ~message	/hekili set	Specialization Settings for Protection:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_defensive_items_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100divine_shield_health|r = |cFF00FF0020.00|r, min: 1.00, max: 100.00\n - |cFFFFD100divine_protection_health|r = |cFF00FF0020.00|r, min: 1.00, max: 100.00\n - |cFFFFD100lay_on_hands_health|r = |cFF00FF0015.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec lay_on_hands_health #|r ( 1-100)\n\n
 ~message	/hekili set	Specialization Settings for Shadow:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_defensive_items_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100prefer_starshards|r = |cFFFF0000OFF|r (Prefer Spell 10797)\n - |cFFFFD100power_word_shield_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec prefer_starshards|r\n - Enable: |cFFFFD100/hek set spec prefer_starshards on|r\n - Disable: |cFFFFD100/hek set spec prefer_starshards off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec power_word_shield_health #|r ( 1-100)\n\n
@@ -40228,11 +40310,16 @@ options.toggles.troubleshooting.snapshot.key	name	Snapshot
 ~message	/hekili set spec lay_on_hands_health	Invalid value for lay_on_hands_health. Must be between 1.00 and 100.00.
 ~message	/hekili set spec maintain_thunder_clap	maintain_thunder_clap set to |cFF00FF00ON|r.
 ~message	/hekili set spec mana_shield_health	Invalid value for mana_shield_health. Must be between 1.00 and 100.00.
+~message	/hekili set spec melee_when_close	melee_when_close set to |cFFFF0000OFF|r.
 ~message	/hekili set spec nope	Invalid spec setting specified.
+~message	/hekili set spec ooc_marker	ooc_marker set to |cFFFF0000OFF|r.
 ~message	/hekili set spec power_word_shield_health	Invalid value for power_word_shield_health. Must be between 1.00 and 100.00.
 ~message	/hekili set spec prefer_starshards	prefer_starshards set to |cFF00FF00ON|r.
 ~message	/hekili set spec prio_slice_and_dice	prio_slice_and_dice set to |cFF00FF00ON|r.
+~message	/hekili set spec remember_sting_immune	remember_sting_immune set to |cFFFF0000OFF|r.
 ~message	/hekili set spec shatter_curse_health	Invalid value for shatter_curse_health. Must be between 1.00 and 100.00.
+~message	/hekili set spec skip_sting_by_type	skip_sting_by_type set to |cFFFF0000OFF|r.
+~message	/hekili set spec slow_chasers	slow_chasers set to |cFFFF0000OFF|r.
 ~message	/hekili set spec start_in_stealth	start_in_stealth set to |cFF00FF00ON|r.
 ~message	/hekili set spec stoneform_health	Invalid value for stoneform_health. Must be between 1.00 and 100.00.
 ~message	/hekili set spec sunder_armor	Invalid value for sunder_armor. Use one of: none, help, maintain.
