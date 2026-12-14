@@ -192,6 +192,11 @@ local R = {
     sinceYes = {},
     sinceSnap = {},
     raised = {},
+    -- (L2188) what usable answers, bands and set slots took off est, lo and hi so far (cut(), never reset but at a
+    -- build): a refund taken back later gives back no more than each side still holds (Families/Now.lua)
+    cutE = {},
+    cutL = {},
+    cutH = {},
     over = {},
     assume = {},
     bandOn = {},
@@ -324,6 +329,12 @@ local swPrev, swDone = { -1, -1 }, { -1, -1 }
 local lowT = { -1, -1 }
 -- Per hand, the latest swing settled as avoided (its avoid row heard: Obs.SwingSettled): a later row is not its.
 local avT = { -1, -1 }
+-- Per hand (L2168), what a yes's lift (liftTo) put into slot backR[h]'s floor and estimate (backL, backE) for the hand's
+-- pending swing at backAt[h], above what the yes showed without that hand, at backT[h]; 0: none. That swing settling
+-- as avoided takes it back (the yes read it as landed). `shownM` / `shownF`: the Usable apply's shown low steps, of the
+-- pending swings at `shownAtM` / `shownAtF` (read before the answer marks them heard).
+local backR, backAt, backT, backL, backE = { 0, 0 }, { -1, -1 }, { -1, -1 }, { 0, 0 }, { 0, 0 }
+local shownM, shownF, shownAtM, shownAtF = 0, 0, -1, -1
 
 -- Whether every swing of either hand at or before t (a window's end) has its outcome. Allocates nothing.
 local function settled(t)
@@ -364,8 +375,12 @@ local recX0, recSw, recLook = {}, {}, {}
 -- Per record: the share of a step its assumption added (attribution-recovery decision 52; Obs.Swing c = 5), so its
 -- confirmation (c = 7) adds the rest.
 local recAsm = {}
+-- Per record (L2167): the slot's rung lift its landed step and crit netted (owe), and the lift's time then: a
+-- retraction gives it back to the pool, so the swing's next credit nets it again instead of adding its step on top.
+local recUE, recUL, recUH, recUT, recUS = {}, {}, {}, {}, {}
 for k = 1, RECORDS do
     recX0[k], recSw[k], recLook[k], recAsm[k] = 0, 0, false, 1
+    recUE[k], recUL[k], recUH[k], recUT[k], recUS[k] = 0, 0, 0, -1, 0
     recR[k], recHand[k], recEst[k], recLo[k], recHi[k], recHit[k], recA[k] = 0, 0, 0, 0, 0, 0, 0
     recFirm[k], recSpends[k], recE0[k], recLo0[k], recHi0[k] = false, 0, 0, 0, 0
 end
@@ -419,6 +434,7 @@ local OP = {
     retract = "put",
     debt = "set",
     lift = "set", -- a yes that showed a pending swing (liftTo)
+    ["lift.back"] = "add", -- that swing settled as avoided: the lift its pending credit gave comes back out (L2168)
     band = "set", -- a live band (bound's BAND)
     assumed = "add", -- Obs.Swing c = 5
     confirmed = "add", -- Obs.Swing c = 7
@@ -443,6 +459,7 @@ local OP = {
     ["spread.keep"] = "set",
 }
 local ORDER = {
+    ["lift.back"] = "floor",
     retract = "top",
     debt = "floor",
     ["refund.est_over_lo"] = "floor",
@@ -649,6 +666,20 @@ local function norm(r)
     end
 end
 
+-- (L2188) A ruling on slot r (a usable answer's rung, a band; `reset`: a value set outright) moved est, lo and hi from
+-- e0, l0 and h0. Each side's counter (R.cutE / cutL / cutH) adds what it fell by: a refund given before it, if wrong,
+-- holds that much less there (the ruling was the client's, on the pool without it). A rise, or a reset, adds the max:
+-- the side now stands on the ruling, the refund is gone from it. On a swing-paid slot a rise of est or lo adds nothing
+-- (L2216): owe() books it as the swing's lift, which that swing's wound nets out again, so the refund stays in them.
+-- Allocates nothing.
+local function cut(r, e0, l0, h0, reset)
+    local e, l, h, m = R.est0[r], R.lo0[r], R.hi0[r], R.max[r]
+    local up = R.swing[r] > 0 and 0 or m
+    R.cutE[r] = R.cutE[r] + (reset and m or e > e0 and up or e < e0 and e0 - e or 0)
+    R.cutL[r] = R.cutL[r] + (reset and m or l > l0 and up or l < l0 and l0 - l or 0)
+    R.cutH[r] = R.cutH[r] + ((reset or h > h0) and m or h < h0 and h0 - h or 0)
+end
+
 -- A cast's declared gain into slot r at t (I.GAIN_SHOWS). Allocates nothing.
 local function ownGain(r, delta, t)
     R.ownV[r] = t - R.ownT[r] < I.GAIN_SHOWS and R.ownV[r] + delta or delta
@@ -775,6 +806,9 @@ for _, f in ipairs({
     { "sinceYes", false },
     { "sinceSnap", false },
     { "raised", 0 },
+    { "cutE", 0 },
+    { "cutL", 0 },
+    { "cutH", 0 },
     { "capT", NEG },
     { "capB", false },
     { "snapT", NEG },
@@ -813,6 +847,7 @@ I.Scope(estDebt, 0, "resource.build", "resource.combat")
 I.Scope(smpR, 0, "resource.build.hand")
 I.Scope(smpLand, false, "resource.build.hand")
 I.Scope(hitRate, 1, "resource.build.hand")
+I.Scope(backR, 0, "resource.build.hand") -- (L2168) a rebuilt slot list owes no take-back
 I.Scope(usable, UNKNOWN, "resource.build.ability")
 I.Scope(ansT, -1, "resource.build.ability")
 for _, a in ipairs({ shortCost, shortT, shortGain, shortCast, shortEst }) do
@@ -821,6 +856,11 @@ end
 I.Scope(recA, 0, "resource.build.record")
 I.Scope(recR, 0, "resource.build.record")
 I.Scope(recGone, false, "resource.build.record")
+-- (L2167) a credit's netted lift names a slot (recUS) and that slot's lift time (recUT): a rebuilt slot list owes none
+for _, a in ipairs({ recUE, recUL, recUH, recUS }) do
+    I.Scope(a, 0, "resource.build.record")
+end
+I.Scope(recUT, -1, "resource.build.record")
 
 I.OnBuild(function(def, now)
     I.FSR = def.fsr
@@ -1460,6 +1500,7 @@ local function pin(r, v, width, t, origin, event, mid, top)
         est = R.est0[r] < v and v or (R.est0[r] > v + width and v + width or R.est0[r])
     end
     apply(r, "pin", est, v, top and top > v + width and top or v + width)
+    cut(r, 0, 0, 0, true) -- (L2188) a measurement: a refund given before it is gone from every side (crossed() aside)
     R.topT[r] = t -- (L1828) a fact under the top (from crossed(), the believed top: crossed voids the window)
     R.snapT[r] = -1e9 -- an anchor, not a snap
     R.pinT[r], R.pinV[r], R.pinDelta[r], R.pinValid[r], R.pinOwn[r] = t, vm, 0, measures, false
@@ -1519,7 +1560,7 @@ local function ladder(r, c, affordable, t, lag)
         end
     end
     local was = R.lo0[r] + R.over[r]
-    local e0, h0, bLo = R.est0[r], R.hi0[r], R.bandLo[r]
+    local e0, l0, h0, bLo = R.est0[r], R.lo0[r], R.hi0[r], R.bandLo[r]
     local jumped = affordable and jump(r, c, t)
     -- a yes above the believed top: a gain the belief did not see (a refill: a potion, a pause, a mana return) put the
     -- slot anywhere from c to its maximum; a bound, never the pin [c, c] (GAP V)
@@ -1536,6 +1577,7 @@ local function ladder(r, c, affordable, t, lag)
         R.max[r]
     )
     apply(r, "rung", e, l, h)
+    cut(r, e0, l0, h0)
     local snapped = affordable and e0 < c or not affordable and e0 > c - I.EPS
     if snapped then
         R.snapT[r] = t
@@ -1789,6 +1831,11 @@ end
 -- slot measured the pool. The verdict's own retraction (verdict) is unchanged: an answer is a measurement. Allocates
 -- nothing.
 local function retract(k, t)
+    local u = recUS[k]
+    if u > 0 and R.liftT[u] == recUT[k] then -- (L2167) the same lift still pools: what this credit netted is owed again
+        R.liftE[u], R.liftL[u], R.liftH[u] = R.liftE[u] + recUE[k], R.liftL[u] + recUL[k], R.liftH[u] + recUH[k]
+    end
+    recUE[k], recUL[k], recUH[k], recUT[k], recUS[k] = 0, 0, 0, -1, 0
     local s = recR[k]
     if s == 0 or R.spends[s] ~= recSpends[k] then
         recA[k], recR[k] = 0, 0
@@ -1880,6 +1927,27 @@ local function liftTo(r, v)
     end
 end
 
+-- What liftTo (slot r at t, from l1 and e1 after the rung) put in for each shown hand's pending swing: the part above
+-- the yes's floor without that hand (backR). A second lift for the same swing adds to it. Allocates nothing.
+local function lent(r, lift, l1, e1, t)
+    for h = 1, 2 do
+        local s = h == 1 and shownM or shownF
+        if s > 0 then
+            local base = lift - s
+            local dl = R.lo0[r] - (l1 > base and l1 or base)
+            local de = R.est0[r] - (e1 > base and e1 or base)
+            dl, de = dl > 0 and dl or 0, de > 0 and de or 0
+            local p = h == 1 and shownAtM or shownAtF
+            if dl > 0 or de > 0 then
+                if backR[h] ~= r or abs(backAt[h] - p) > 1e-6 then
+                    backR[h], backAt[h], backL[h], backE[h] = r, p, 0, 0
+                end
+                backT[h], backL[h], backE[h] = t, backL[h] + dl, backE[h] + de
+            end
+        end
+    end
+end
+
 -- Whether ability a's `usable` holds at t, read in the `now` context (the belief's names; I.Eval, Families/Casts.lua).
 -- One that raises (a name the context lacks; counted) holds from then on. Allocates nothing once it has raised.
 local function usableHolds(a, t)
@@ -1913,13 +1981,20 @@ local function crossed(r, c, t, est)
     -- shortcut: a swing-paid floor holds estimated swing steps `est` does not count, so lo is the cost there (gaps.md
     -- row BR); count those steps as estimated gain to keep the floor.
     local v = R.swing[r] > 0 and c or R.crossLo[r] - (est > 0 and est or 0)
+    -- (L2021) a dearer yes of this instant (a flip folded before this one) is a fact under the pool; not on a swing
+    -- slot, whose floor nets the crossing swing's lift (owe) and keeps the cost (L2048's revert)
+    if R.swing[r] == 0 and R.yesT[r] == t and R.yesC[r] > v then
+        v = R.yesC[r]
+    end
     if v < c then
         v = c
     elseif v > top then
         v = top
     end
     R.pinValid[r] = false
+    local cE, cL = R.cutE[r], R.cutL[r]
     pin(r, v, top - v, t, "pinned", Obs.Usable)
+    R.cutE[r], R.cutL[r] = cE, cL -- (L2188) a bound, not a measurement: est and lo keep what a refund gave them
     R.pinValid[r] = false
 end
 
@@ -1964,6 +2039,7 @@ I.On(Obs.Usable, function(o, t, lag)
     -- where the pending swings' low steps would have reached it (above, a paid swing answers short too); a yes shows a
     -- hand's gain only where the other hand's alone could not reach it (neither: the earlier swing's)
     local lift = 0 -- a yes's floor: the shown hands' landed low steps over the floor before it
+    shownM, shownF = 0, 0
     if rung and c > 0 and c > R.lo0[r] then
         local lo, m, f = R.lo0[r], pendingStep(r, 1, o.t), pendingStep(r, 2, o.t)
         if now == SHORT then
@@ -1978,7 +2054,9 @@ I.On(Obs.Usable, function(o, t, lag)
             -- shortcut: est0 is no bound (truth may sit above it before a dodge); the sound test, c > hi0 + the other
             -- hand's high step, never fires (hi0 sits at the top: a rage pack's loop 0.91/min, 2026-11-03)
             if R.est0[r] < c then
-                lift = lo + (e1 and m or 0) + (e2 and f or 0)
+                shownM, shownF = e1 and m or 0, e2 and f or 0
+                shownAtM, shownAtF = VS.SwingPending(1), VS.SwingPending(2)
+                lift = lo + shownM + shownF
             end
             if not e1 and not e2 then
                 e1 = VS.SwingPending(1) <= VS.SwingPending(2)
@@ -2033,8 +2111,9 @@ I.On(Obs.Usable, function(o, t, lag)
                 local _, fh = stepFactors(r)
                 local step = (v > off and v or off) * fh
                 local top, topOff = topSwing(r, 1, fh), R.swingOff[r] ~= 0 and topSwing(r, 2, fh) or 0
-                local e, lo, hi = R.est0[r], R.lo0[r], R.hi0[r]
+                local e, lo, hi, cE, cL = R.est0[r], R.lo0[r], R.hi0[r], R.cutE[r], R.cutL[r]
                 pin(r, c, step, t, "pinned", Obs.Usable, true, c + (top > topOff and top or topOff))
+                R.cutE[r], R.cutL[r] = cE, cL -- (L2216) its lift is owed: est and lo keep what a refund gave them (cut())
                 owe(r, e, lo, hi, o.t) -- that swing's wound, if still in flight, must not pay it again
             end
         else
@@ -2063,7 +2142,9 @@ I.On(Obs.Usable, function(o, t, lag)
         if ladder(r, c, now == YES, t, lag) then
             I.Sample(R.power[r], "pinned", R.est0[r], t, Obs.Usable)
         end
+        local l1, e1 = R.lo0[r], R.est0[r]
         liftTo(r, lift)
+        lent(r, lift, l1, e1, o.t)
         owe(r, e, lo, hi, o.t)
     end
     if now == SHORT then
@@ -2209,11 +2290,17 @@ local function applyBand(r, lo, hi, bt, t)
     estDebt[r] = 0 -- measured
     R.pinValid[r] = false
     if R.banded[r] then
+        local cE, cL = R.cutE[r], R.cutL[r]
         pin(r, lo, 0, t, "observed", Obs.Band)
         R.pinValid[r], R.exactT[r] = false, bt
+        if R.swing[r] > 0 and bt ~= R.bandDone[r] then -- (L2216) its rise is owed below: a rung's count (cut())
+            R.cutE[r], R.cutL[r] = cE, cL
+            cut(r, e, l, h)
+        end
     else
         local est, floor0, ceil0 = bound(e, l, h, "band", nil, true, lo, top, false, R.max[r])
         apply(r, "band", est, floor0, ceil0)
+        cut(r, e, l, h)
         R.assume[r], R.over[r] = false, 0
         I.Sample(R.power[r], "observed", est, t, Obs.Band)
     end
@@ -2261,6 +2348,19 @@ I.On(Obs.SwingSettled, function(o)
     end
     if (h == 1 or h == 2) and o.c ~= I.HitKind.WOUND and o.c ~= -1 and o.b > avT[h] then
         avT[h] = o.b
+        local r = backR[h]
+        -- (L2168) a yes lifted the floor for this swing as landed: it was not; a measurement since placed the slot anew
+        if r > 0 and abs(backAt[h] - o.b) < 1e-6 then
+            backR[h] = 0
+            if R.pinT[r] <= backT[h] then
+                -- at most what is left in the lift pool: a row read as this swing's may have netted it already
+                local uL = R.liftL[r] < backL[h] and R.liftL[r] or backL[h]
+                local uE = R.liftE[r] < backE[h] and R.liftE[r] or backE[h]
+                R.liftL[r], R.liftE[r] = R.liftL[r] - uL, R.liftE[r] - uE
+                apply(r, "lift.back", -uE, -uL)
+                I.Sample(R.power[r], "modelled", R.est0[r], o.t, Obs.SwingSettled)
+            end
+        end
     end
     if (h == 1 or h == 2) and smpR[h] > 0 and abs(smpAt[h] - o.b) < 1e-6 then
         if o.c == I.HitKind.WOUND then
@@ -2379,6 +2479,7 @@ I.On(Obs.Swing, function(o, t)
         local k = o.b >= 1 and o.b <= RECORDS and o.b or 0
         if k > 0 and c == 5 then
             recA[k], recR[k], recGone[k], recSw[k], recLook[k] = 0, 0, false, o.t, false -- a fresh record
+            recUE[k], recUL[k], recUH[k], recUT[k], recUS[k] = 0, 0, 0, -1, 0 -- (L2167) a reused id nets no lift
         elseif c == 5 then
             -- a lost close (no record, so no c = 7 follows): the hit rate takes the expected share it credits, else
             -- every lost row counts as an avoid, the scale inflates to make up the rate and each landed step (lo
@@ -2448,6 +2549,7 @@ I.On(Obs.Swing, function(o, t)
     local k = o.b >= 1 and o.b <= RECORDS and o.b or 0
     if k > 0 and c == 1 then
         recA[k], recR[k], recGone[k] = 0, 0, false -- a fresh record: no stale prediction when its hand pays no slot
+        recUE[k], recUL[k], recUH[k], recUT[k], recUS[k] = 0, 0, 0, -1, 0
     end
     -- the swing's own time (rage is gained at the swing: its form or aura then decides): c = 1 is stamped at it, its
     -- crit (stamped at the wound) takes its record's
@@ -2489,6 +2591,11 @@ I.On(Obs.Swing, function(o, t)
             -- a swing stamped in the emptying cast's own frame is dropped whatever the real order was (the safe side)
             if at > R.emptyT[r] then -- else a cast since spent this swing's rage with the whole pool
                 swingStep(r, hand, c, t, owes, at, owesL)
+            end
+            local rk = o.b >= 1 and o.b <= RECORDS and o.b or 0 -- (k is cleared once the record's first slot is paid)
+            if rk > 0 and (owes or owesL) then
+                recUE[rk], recUL[rk] = recUE[rk] + pE - R.liftE[r], recUL[rk] + pL - R.liftL[r]
+                recUH[rk], recUT[rk], recUS[rk] = recUH[rk] + pH - R.liftH[r], R.liftT[r], r
             end
             ownCover(r, hand, at, pE, pL, pH)
             if k > 0 and c == 1 then
@@ -2962,6 +3069,7 @@ end
 function I.ResourceSet(r, v, width, t, event)
     I.ResourceShift(r, v - R.est0[r], t, event)
     apply(r, "set", nil, v, v + width)
+    cut(r, 0, 0, 0, true)
     R.over[r], R.topNext[r] = 0, 0
 end
 
