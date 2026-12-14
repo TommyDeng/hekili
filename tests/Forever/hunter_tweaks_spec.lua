@@ -223,6 +223,20 @@ describe("Forever Hunter tweaks (personal fork)", function()
             assert.are.same({}, H.errors)
         end)
 
+        it("leads in combat too once nothing is targeted, and gives way when a target is back", function()
+            assert.is_false(has(recsAt(25), "out_of_combat"))
+            dropTarget()
+            recsAt(25)
+            local recs = recsAt(25)
+            assert.are.equal("out_of_combat", recs[1], table.concat(recs, " "))
+            assert.is_false(has(recs, "hunters_mark"))
+            H.ctl.exists.target, H.ctl.guid.target = true, guidOf(OTHER_NPC)
+            H.Fire("PLAYER_TARGET_CHANGED")
+            recsAt(25)
+            assert.is_false(has(recsAt(25), "out_of_combat"))
+            assert.are.same({}, H.errors)
+        end)
+
         it("is not shown with the setting off", function()
             H.Hekili.State.settings.ooc_marker = false
             for _, s in pairs(H.Hekili.DB.profile.specs or {}) do

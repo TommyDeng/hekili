@@ -775,11 +775,15 @@ spec:RegisterAbilities({
             return true
         end,
         -- out of combat with no live enemy targeted: with one, the first icon is the opener
+        -- and with no target at all, in combat as well
         usable = function()
+            if not target.exists then
+                return true
+            end
             if time > 0 then
                 return false, "in combat"
             end
-            if target.exists and not target.is_dead and not target.is_friendly then
+            if not target.is_dead and not target.is_friendly then
                 return false, "an enemy is targeted"
             end
             return true
@@ -825,13 +829,16 @@ spec:RegisterAbilities({
 
         startsCombat = false,
         known = knows(HUNTERS_MARK),
-        -- hunter-tweaks: out of combat with the marker on, a mark needs an enemy targeted (the engine's lines assume
-        -- one; with none, the marker shows instead). In combat, and with the marker off, as before.
+        -- hunter-tweaks: with the marker on, a mark needs a target (and out of combat a live enemy one): the engine's
+        -- lines assume one; with none, the marker shows instead. With the marker off, as before.
         usable = function()
-            if time > 0 or not settings.ooc_marker then
+            if not settings.ooc_marker or not state.spec.beast_mastery then -- the marker's only pack is BM Turret
                 return true
             end
-            return target.exists and not target.is_dead and not target.is_friendly, "no enemy targeted"
+            if not target.exists then
+                return false, "no target"
+            end
+            return time > 0 or not target.is_dead and not target.is_friendly, "no enemy targeted"
         end,
 
         now = applies("hunters_mark", true),
@@ -1568,7 +1575,7 @@ spec:RegisterSetting("slow_chasers", true, {
 spec:RegisterSetting("ooc_marker", true, {
     type = "toggle",
     name = "Show Out of Combat",
-    desc = "Out of combat with no live enemy targeted, shows a white 退出战斗 icon first (after any pet or buff the priority still wants). With an enemy targeted, the opener stays first.",
+    desc = "Shows a white 退出战斗 icon first (after any pet or buff the priority still wants) out of combat with no live enemy targeted, and whenever nothing is targeted, in combat too. Out of combat with an enemy targeted, the opener stays first.",
     width = "full",
     section = TWEAKS_SECTION,
 })
@@ -1674,8 +1681,8 @@ spec:RegisterPack(
 )
 spec:RegisterPack(
     "Beast Mastery Turret (wowsims.com)",
-    20261213003,
-    [[Hekili:vJvuVTTnq4Fl5fVeSa54K0U2G6bSITH2I1IH6SxLmT0jlotjQrsvV8I)T3Ju2YuuKnYE9LHaellE333DK3D6ZkEw8JXlYiki(t3EZTVC2TZU7MBUlEH6PAiErnjDdznErfPe))BbIuTB5hX)dIN2T8XgHaWBC5w(wjTugLYlVs71tmojtJ8Qgkt9(Q4vEjrwdPXlE3F9Ph)Tp)Wkn4jLTyhVOGMLbTocY0rY9d7wQkGDl3FVP5Cb8fqSBzgKtAyO5)YF(h7wI3E3YGa2qNQdm50IMkCPPz1YP68id)OmcXLD11ipcsLKH5ugEnxZlvUBjjlJx9d4fBGNKr7w(Ref5bpXZLF89pIGuOu1YhMoDnvv0SsNctDm9ketmOi3VA1D3)QBZYZFDeUdl45ugEIqsvuELmQwaOZRiQ5PeglPguxtZNFb(zcVrnrFrugqYMCHIWGkveJxbjB5S8iOISIHzXhgG1poFkgd0VahW7ak(TTD7sIhHIng2ZGvn55r23pQP2VZe9wogS5j4bysbzBlegagUMnm)3Z4NpprlYamjeqvkCDJeWGjpzDA28zA7lactveTPIVTAY(VuNQEZCjOu0Q1YOJEN0UUn0y8QtU29cnEDUX5PMTnqmrrlH53y7MuHzewMuoUqOZCprGSGOWamjTriHrcNTlEGS9ogspNnml3daoAwsnxFNZf)Ji4HcnM4udOsQlmOkOuEo84bgpKbSMkqMWORludzrF0)ZZFHTdRyCEwsEJ4PXzo2)bInyenoZz4C)csvMmzLa7dufJZnqQOewYwbzKEii1umnOcp1iEmpdk5v00erJVIkpous(BUa7GQiblv84L2Mah4(ZbfsIujOB8evDvcLadWbqfqvskJlHjkIynoOPK8VF(noHnVAnhnjzfggNliB1L3PmA9PaWKddT782EulIAkVkTrAkMLf8(tRKm(2K0ccwQj3JR5R4IhObh1jPzWR64Xbph269iLCoA58BhZJw0J0arno2hpx0v9T(oZ23Eg44SaRKjcCn4FAmJ816FMxuq0aC5L96ULnLL6ji4JLM0BbIiLu1Mwxnb3pZ4BJqiIqfcWv9dvxwk5zWCCRbbRXuaCouAQvV5blJ7DTLT9cMJM8Tj(IGmBdN19hcN1IoWzruF4WCkByLNbSUL61kHQ(O(D44sFJa(I2vIScO9J7DQO39H4fOEnjASJkxgvQKgz2TIqXl)Kr29EDiXV9GoU4fh0YGxjWEFbLeV4u00eRqYdG9rno2OFatTN354P1WmDi3H0r1m2i98pmCGkinP3hiC7PkYMNWQJ0W9IaW1j)50czxvtAkEzikSLeDI04rnLMQFAKNiwYLonIhQZst7RobApQI60zEGcmn5VEKK7rA1PfbH1MPdJz3mY4Ww8MDaSxRGbl3(9qyDuxxiKC7UdIuNKVqin2U9HQbdHOBRC4yZsOyiWCBKdb2rnKHqYTFn8yTJYldH1yBihO8meGJTvRtuAiGgBBtp9QENR(mAenpJXT5OlVTLUE2Oh6XJDQsphK9QT1qxONy6io1lPFFe9Acd3gslja(17Ani2AH4fg1UAHaAuDBkhIQRsyRNOzVshUZm462F2QWnP9nfIIyTfE0xnTDm8DrmTjEC7YhgpwSEgK2kNwlKaQLDA462PoIrNgSaRDN9AwueR)BHw6VPYZO93(Oy)MNgD3Pq(yAuPByr8gECho5lQdYZ4u3B4XD2vhpDA69271x2VzVn4CPoX(brYYensHMbfi3h9puO9yU7DFg))MFnG)znp)qQVHg)HVz3Eag(T)gVVBH0Ok4I4fVd2qz0DlV833)AZnlh)1p]]
+    20261214000,
+    [[Hekili:vJvuVTTnq4Fl5fVeSa54K0U2G6bSITH2I1IH6SxLmT0jlotjQrsvV8I)T3Ju2YuuKnYE9LHaellE333Du3D8ZkEw8JXlYiki(t3EZTVC2TZU)MBUjEH6PAiErnjDdznErfPe))BbIuTB5hX)dIN2T8XgHaWBC5w(wjTugLYlVs71tmojtJ8Qgkt9(Q4vEjrwdPXlE3F9Ph)Tp)Wkn4jLTyhVOGMLbTocY0rY9d7wQkGDl3FVP5Cb8fqSBzgKtAyO5)YF(h7wI3E3YGa2qNQdm50IMkCPPz1YP68id)OmcXLD11ipcsLKH5ugEnxZlvUBjjlJx9d4fBGNKr7w(Ref5bpXZLF89pIGuOu1YhMoDnvv0SsNctDm9ketmOi3VA1D3)QBZYZFDeUdl45ug(eHKQO8kzuTaqNxruZtjmwsnOUMMp)c8ZeEJAI(IOmGKn5cfHbvQigVcs2Yz5rqfzfdZIpmaRFC(umgOFboG3bu8BB72LeFek2yypdw1KNhzF)OMA)ot0B5yWMNGpatkiBBHWaWW1SH5)Eg)85jArgGjHaQsHRBKagm5jRtZMptBFbqyQIOnv8Tvt2)L6u1BMlbLIwTwgD07K21THgJxDY1UxOXRZnop1STHLmw2lvyQG1hLJJ7oZ9qTSGOWiljTriHrcNTlEGS9ogspNDkl3daoAwsnxFNZf)Ji4HcnM44cOsQRiOkOuEo84bgpKbSMkqMWORludzrrlHFE(lSDyfJZZsYBepnoZXgpqSbJOXzodh4xqQYKjReydGQyCUbsfLWs2kiJ0dbPMIPbv4PgXJ5zqjVIMMiA8vu5XHsYFZfyRtfjyPIhV02e4bU)CqHKivc6gprvxLqjWaCYtbuLKY4syIIiwJtykj)7NFJtyZRwZrtswHHX5cYwD5DkJwFkam5W06oVTNXIOMYRsBKMIzzbV)ykjJVnjTGGLAY94A(kU4bAWzCsAg8QoECWZHTENLKZrlNF7yotrpsde148E85IUQV13z2(2ZahNfyLmrGRb)tJzwVw4Z8IcIgGlVSx3TSPSupbbppAsVfiIusvBAD1eC)mJVncHicLgax1puDzPKNbZXTgeSgtbW5qPPw9MhSmU31w22lyoAY3M4lcYSnCw3FiCwl6aNfr9HdZPSHvEgW6wQxRek3J63HJl9nc4lAxjYkG2pU3PIE3hIxGc1KOXoYBzuPsA0x3Q(eV8tg927fGe)2dc4IxCqedELa79fus8ItrmtScjpa2hf3yJ(bm1EENJNwdZ0HChshLXyJ0ZFy4a5pAsVpq42toKnpEKfPX5fbWPt3ZPfRUYL0u8YquyRf6ePXJmknv)0iFuyPt60iEOalnTV6eO9O8PtN5bsV0K)6rsUhnvNweewuMomMDZiJdBvB2bWErcgSCB0dH1rbDHqYTToisDA9cH0yBZhkdmeIU9WHJnlfIHaZTroeyhfpgcj3(1WZZoQRmewJTHCGKZqao2wTo1OHaASTn9eQ6DG6Zio0C4IBZrxEBRz9Srp05IDYrphK9kQ1qxOJkDuL6L0VpQDnHHBdP1z)(f6Ani2AH4fgzUAfaAuDBkhIQReyRt0SxPd3zgCD7pBL2M0(Ubr1R2ko6lJ2og(UOI2epUD5dJhlwpdsB1rRfsa1YoXBD7uhXOt8vG1UZEnlkI1)TqR53u5ze9B)Oy)MNgD3Pq(yAuPBy17gECho5lQdYZ4K1B4XD2vhpDI59271xVVzVn4CPov(brYYensHMbfi3h9VqO9XC3B7m()n)ma)ZAE(HuFdX9dFxU9am877nEF3cPrvWfXlEhSHYO7wE5VV)fLBwo(R]]
 )
 spec:RegisterPack(
     "Marksmanship Turret (wowsims.com)",
