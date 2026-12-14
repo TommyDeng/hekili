@@ -91,6 +91,22 @@ describe("Forever Hunter tweaks (personal fork)", function()
         assert.are.same({}, H.loadErrors)
     end)
 
+    describe("Serpent Sting by creature type", function()
+        it("skips Serpent Sting on an elemental or a mechanical, and on a beast recommends it", function()
+            assert.is_true(has(recsAt(25), "serpent_sting")) -- the fake's default type: beast
+            for _, kind in ipairs({ "elemental", "mechanical" }) do
+                H.ctl.creature.target = kind
+                H.Hekili:ForceUpdate("test")
+                assert.is_false(has(recsAt(25), "serpent_sting"), kind)
+                assert.is_false((H.Hekili.State:IsUsable("serpent_sting")), kind)
+            end
+            H.ctl.creature.target = "undead"
+            H.Hekili:ForceUpdate("test")
+            assert.is_true(has(recsAt(25), "serpent_sting"))
+            assert.are.same({}, H.errors)
+        end)
+    end)
+
     describe("Serpent Sting immunity", function()
         it("stops recommending Serpent Sting at a creature it was immune on, and only there", function()
             assert.is_true(has(recsAt(25), "serpent_sting"))

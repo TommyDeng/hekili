@@ -912,8 +912,15 @@ spec:RegisterAbilities({
         startsCombat = true,
         known = knows(SERPENT_STING),
 
-        -- hunter-tweaks: never at a creature the sting was IMMUNE on (stingImmune, below)
+        -- hunter-tweaks: never at an elemental or mechanical target (its type is plain in combat; unknown under the
+        -- Map restriction, where only the IMMUNE memory below decides), nor at a creature it was IMMUNE on
         usable = function()
+            if settings.skip_sting_by_type ~= false then
+                local ct = target.creature_type
+                if ct == "elemental" or ct == "mechanical" then
+                    return false, "the target is an elemental or mechanical"
+                end
+            end
             return not stingImmune(target.npcid, settings.remember_sting_immune), "the target is immune to it"
         end,
 
@@ -1555,6 +1562,13 @@ spec:RegisterSetting("remember_sting_immune", true, {
     type = "toggle",
     name = "Remember {spell:1978} Immunities",
     desc = "After {spell:1978} is immune on a creature, never recommends it there again (saved across reloads). /hekimmune lists them; /hekimmune clear forgets them.",
+    width = "full",
+    section = TWEAKS_SECTION,
+})
+spec:RegisterSetting("skip_sting_by_type", true, {
+    type = "toggle",
+    name = "No {spell:1978} on Elementals and Mechanicals",
+    desc = "Never recommends {spell:1978} when the target is an elemental or a mechanical.",
     width = "full",
     section = TWEAKS_SECTION,
 })
