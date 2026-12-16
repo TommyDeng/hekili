@@ -778,15 +778,15 @@ spec:RegisterAbilities({
         known = function()
             return true
         end,
-        -- out of combat with no live enemy targeted: with one, the first icon is the opener
-        -- and with no target at all, in combat as well. `combat`, not `time`: the belief runs `usable` too, and its
+        -- only out of combat, with no target or no live enemy targeted: with one, the first icon is the opener.
+        -- Never in combat, target or not. `combat`, not `time`: the belief runs `usable` too, and its
         -- `target` has no unit reads (exists nil there: not "no target").
         usable = function()
-            if target.exists == false then
-                return true
-            end
             if combat > 0 then
                 return false, "in combat"
+            end
+            if target.exists == false then
+                return true
             end
             if not target.is_dead and not target.is_friendly then
                 return false, "an enemy is targeted"
@@ -1597,7 +1597,7 @@ spec:RegisterSetting("slow_chasers", true, {
 spec:RegisterSetting("ooc_marker", true, {
     type = "toggle",
     name = "Show Out of Combat",
-    desc = "Shows a white 退出战斗 icon first (after any pet or buff the priority still wants) out of combat with no live enemy targeted, and whenever nothing is targeted, in combat too. Out of combat with an enemy targeted, the opener stays first.",
+    desc = "Shows a white 退出战斗 icon first (after any pet or buff the priority still wants) out of combat with no live enemy targeted. Never shown in combat. Out of combat with an enemy targeted, the opener stays first.",
     width = "full",
     section = TWEAKS_SECTION,
 }, "beast_mastery")

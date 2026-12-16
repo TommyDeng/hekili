@@ -25743,7 +25743,7 @@ options.packs.beast_mastery.core.healthstone_health	desc	Recommend Healthstone i
 options.packs.beast_mastery.core.healthstone_health	name	Healthstone Threshold
 options.packs.beast_mastery.core.melee_when_close	desc	Within 5 yards, recommends Spell 2973, Spell 1495 and Spell 2974.
 options.packs.beast_mastery.core.melee_when_close	name	Melee When the Target Is Close
-options.packs.beast_mastery.core.ooc_marker	desc	Shows a white 退出战斗 icon first (after any pet or buff the priority still wants) out of combat with no live enemy targeted, and whenever nothing is targeted, in combat too. Out of combat with an enemy targeted, the opener stays first.
+options.packs.beast_mastery.core.ooc_marker	desc	Shows a white 退出战斗 icon first (after any pet or buff the priority still wants) out of combat with no live enemy targeted. Never shown in combat. Out of combat with an enemy targeted, the opener stays first.
 options.packs.beast_mastery.core.ooc_marker	name	Show Out of Combat
 options.packs.beast_mastery.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.beast_mastery.core.package	desc	The addon will use the selected package when making its priority recommendations.
