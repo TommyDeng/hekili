@@ -778,9 +778,11 @@ local function sweep( b, extend, tl, now )
             start, duration, enabled, modRate = GetSpellCooldown( ability.actionID )
         end
         -- an on-next-swing strike ignores the GCD: its own cooldown reads idle while it waits, so it always stretches
-        local swing = Registry.Abilities()[ b.Action ]
-        swing = swing and swing.onNextSwing
-        if ( extend and mode == "extend" or swing ) and b.ExactTime > mmax( now, start + duration ) then
+        local def = Registry.Abilities()[ b.Action ]
+        local swing = def and def.onNextSwing
+        if def and def.noSweep then -- a marker, not a press: no cooldown and no GCD on it
+            start, duration, modRate = 0, 0, 1
+        elseif ( extend and mode == "extend" or swing ) and b.ExactTime > mmax( now, start + duration ) then
             local gStart = GetSpellCooldown( Registry.GCD_SPELL )
             local cStart = ( select( 4, UnitCastingInfo( "player" ) ) or select( 4, UnitChannelInfo( "player" ) ) or 0 ) / 1000
             start = ( start > 0 and start ) or ( held and b.cdStart ) or ( cStart > 0 and cStart ) or ( gStart > 0 and gStart ) or now

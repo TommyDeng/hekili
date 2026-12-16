@@ -768,13 +768,14 @@ spec:RegisterWindow("weave", {
 
 spec:RegisterAbilities({
     -- hunter-tweaks: a marker, not a spell. Out of combat with no live enemy targeted it fills the display's first slot
-    -- with a white "退出战斗" icon (Hekili_Hunter/Textures/OutOfCombat), after the pet and buff lines still to do.
+    -- with a plain white square (the client's own WHITE8X8), after the pet and buff lines still to do.
     ooc_icon = {
         name = "退出战斗",
         cast = 0,
         cooldown = 3600, -- never cast, so never on cooldown in game: only the forecast's later icons skip it
         gcd = "off",
-        texture = "Interface\\AddOns\\Hekili_Hunter\\Textures\\OutOfCombat",
+        texture = "Interface\\Buttons\\WHITE8X8",
+        noSweep = true, -- a plain square: no cooldown or GCD sweep over it
         known = function()
             return true
         end,

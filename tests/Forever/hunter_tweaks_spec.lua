@@ -215,7 +215,7 @@ describe("Forever Hunter tweaks (personal fork)", function()
             end
             assert.is_not_nil(at, table.concat(recs, " "))
             local r = H.Hekili.Engine.Output.Primary.recs[at]
-            assert.are.equal("Interface\\AddOns\\Hekili_Hunter\\Textures\\OutOfCombat", r.texture)
+            assert.are.equal("Interface\\Buttons\\WHITE8X8", r.texture)
             for i = at + 1, #recs do
                 assert.are_not.equal("ooc_icon", recs[i], i)
             end

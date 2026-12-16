@@ -432,6 +432,7 @@ row("ability", "texture", "number|string|fn", "the spell's icon", "the icon, in 
 row("ability", "listName", "string", nil, "the label in the options' ability list")
 row("ability", "unlisted", "bool", false, "true: kept out of the options' ability list")
 row("ability", "indicator", "string", nil, "a small marker drawn on the recommendation's icon")
+row("ability", "noSweep", "bool", false, "true: its icon never shows a cooldown or GCD sweep (a marker)")
 row("ability", "item", "number|fn", nil, "the item this ability uses")
 row("ability", "items", "list:number", nil, "more items the same ability uses")
 row("ability", "bagItem", "bool", false, "true: the item is used from the bags, not equipped")

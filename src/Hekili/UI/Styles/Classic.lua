@@ -494,9 +494,12 @@ local function RefreshCooldowns( self, out )
             end
 
             -- an on-next-swing strike ignores the GCD: its own cooldown reads idle while it waits, so it always stretches
-            local swing = Registry.Abilities()[ button.Action ]
-            swing = swing and swing.onNextSwing
-            if ( i == 1 and conf.classic.delays.extend or swing ) and rec.exact_time > max( now, start + duration ) then
+            local def = Registry.Abilities()[ button.Action ]
+            local swing = def and def.onNextSwing
+            if def and def.noSweep then -- a marker, not a press: no cooldown and no GCD on it
+                start, duration, modRate = 0, 0, 1
+                button.holdAction = nil
+            elseif ( i == 1 and conf.classic.delays.extend or swing ) and rec.exact_time > max( now, start + duration ) then
                 -- hold the start while the same ability waits for the same time, so a new GCD does not jump the swipe
                 local held = button.holdAction == button.Action and button.holdEnd == rec.exact_time
                 start = ( start > 0 and start ) or ( held and button.holdStart ) or ( cStart > 0 and cStart ) or ( gStart > 0 and gStart ) or max( lastGcdStart, Status.combatStart )
