@@ -122,6 +122,14 @@ return {
         itIT = "Shield Wall",
         zhCN = "盾墙",
     },
+    [781] = {
+        enUS = "Disengage",
+        deDE = "Rückzug",
+        esES = "Separación",
+        frFR = "Désengagement",
+        itIT = "Disengage",
+        zhCN = "逃脱",
+    },
     [1079] = {
         enUS = "Rip",
         deDE = "Zerfetzen",
@@ -177,6 +185,14 @@ return {
         frFR = "Disparition",
         itIT = "Vanish",
         zhCN = "消失",
+    },
+    [19577] = {
+        enUS = "Intimidation",
+        deDE = "Einschüchterung",
+        esES = "Intimidación",
+        frFR = "Intimidation",
+        itIT = "Intimidation",
+        zhCN = "胁迫",
     },
     [1978] = {
         enUS = "Serpent Sting",

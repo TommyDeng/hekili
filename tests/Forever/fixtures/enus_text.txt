@@ -25383,16 +25383,19 @@ options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	va
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 2973 - |cFFFFD100|cffffd100settings.melee_when_close&target.maxR<=5|r|r
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 1495 - |cFFFFD100|cffffd100settings.melee_when_close&target.maxR<=5|r|r
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 2974 - |cFFFFD100|cffffd100settings.melee_when_close&target.maxR<=5&!debuff.wing_clip.up|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 5116 - |cFFFFD100|cffffd100settings.slow_chasers&target_chasing&target.outside8&!debuff.concussive_shot.up|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0023	|cFFFFD10023.|r Spell 1130 - |cFFFFD100|cffffd100!debuff.hunters_mark.up|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0024	|cFFFFD10024.|r Spell 1978 - |cFFFFD100|cffffd100!debuff.serpent_sting.up|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0025	|cFFFF000025.|r restart_sequence - |cFFFFD100|cffffd100((settings.use_summon_hawk&settings.use_arcane_shot)&window.hha.done)|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0026	|cFFFF000026.|r sequence - |cFFFFD100|cffffd100(settings.use_summon_hawk&settings.use_arcane_shot)&time>0|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0027	|cFFFFD10027.|r Spell 1293241 - |cFFFFD100|cffffd100(settings.use_summon_hawk&!settings.use_arcane_shot)|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0028	|cFFFFD10028.|r Spell 3044 - |cFFFFD100|cffffd100(settings.use_arcane_shot&!settings.use_summon_hawk)|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0029	|cFFFFD10029.|r Spell 19434 - |cFFFFD100|cffffd100settings.use_aimed_shot|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0030	|cFFFFD10030.|r Spell 2643 - |cFFFFD100|cffffd100settings.use_multi_shot|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0031	|cFFFFD10031.|r Spell 3044 - |cFFFFD100|cffffd100!action.summon_hawk.known&target.outside8|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 1293241 - |cFFFFD100|cffffd100settings.melee_when_close&target.maxR<=5&settings.use_summon_hawk|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0023	|cFFFFD10023.|r Spell 781 - |cFFFFD100|cffffd100settings.melee_when_close&target.maxR<=5|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0024	|cFFFFD10024.|r Spell 19577 - |cFFFFD100|cffffd100settings.slow_chasers&target_chasing&target.outside5&pet_out&!pet.dead|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0025	|cFFFFD10025.|r Spell 5116 - |cFFFFD100|cffffd100settings.slow_chasers&target_chasing&target.outside8&!debuff.concussive_shot.up|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0026	|cFFFFD10026.|r Spell 1130 - |cFFFFD100|cffffd100!debuff.hunters_mark.up|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0027	|cFFFFD10027.|r Spell 1978 - |cFFFFD100|cffffd100!debuff.serpent_sting.up|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0028	|cFFFF000028.|r restart_sequence - |cFFFFD100|cffffd100((settings.use_summon_hawk&settings.use_arcane_shot)&window.hha.done)|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0029	|cFFFF000029.|r sequence - |cFFFFD100|cffffd100(settings.use_summon_hawk&settings.use_arcane_shot)&time>0|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0030	|cFFFFD10030.|r Spell 1293241 - |cFFFFD100|cffffd100(settings.use_summon_hawk&!settings.use_arcane_shot)|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0031	|cFFFFD10031.|r Spell 3044 - |cFFFFD100|cffffd100(settings.use_arcane_shot&!settings.use_summon_hawk)|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0032	|cFFFFD10032.|r Spell 19434 - |cFFFFD100|cffffd100settings.use_aimed_shot|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0033	|cFFFFD10033.|r Spell 2643 - |cFFFFD100|cffffd100settings.use_multi_shot|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0034	|cFFFFD10034.|r Spell 3044 - |cFFFFD100|cffffd100!action.summon_hawk.known&target.outside8|r|r
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	name	Action Name
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
@@ -25743,7 +25746,7 @@ options.packs.beast_mastery.core.healthstone_health	desc	Recommend Healthstone i
 options.packs.beast_mastery.core.healthstone_health	name	Healthstone Threshold
 options.packs.beast_mastery.core.hunters_mark_min_health	desc	Stops recommending Spell 1130 while the target's health is below this percent. 0: no limit.
 options.packs.beast_mastery.core.hunters_mark_min_health	name	Spell 1130 Health Limit
-options.packs.beast_mastery.core.melee_when_close	desc	Within 5 yards, recommends Spell 2973, Spell 1495 and Spell 2974, and no shots, Spell 1978 or Spell 1130.
+options.packs.beast_mastery.core.melee_when_close	desc	Within 5 yards, recommends Spell 2973, Spell 1495, Spell 2974, Spell 1293241 and Spell 781, and no shots, Spell 1978 or Spell 1130.
 options.packs.beast_mastery.core.melee_when_close	name	Melee When the Target Is Close
 options.packs.beast_mastery.core.ooc_marker	desc	Shows a white 退出战斗 icon first (after any pet or buff the priority still wants) out of combat with no live enemy targeted. Never shown in combat. Out of combat with an enemy targeted, the opener stays first.
 options.packs.beast_mastery.core.ooc_marker	name	Show Out of Combat
@@ -25763,7 +25766,7 @@ options.packs.beast_mastery.core.shatter_curse_health	desc	Recommend Spell 12990
 options.packs.beast_mastery.core.shatter_curse_health	name	Spell 1299026 Threshold
 options.packs.beast_mastery.core.skip_sting_immune	desc	Never recommends Spell 1978 on an elemental or a mechanical, nor on a creature it was once immune on (remembered across reloads). /hekimmune lists them; /hekimmune clear forgets them.
 options.packs.beast_mastery.core.skip_sting_immune	name	Skip Spell 1978 If Immune
-options.packs.beast_mastery.core.slow_chasers	desc	When the target runs at you from range, recommends Spell 5116.
+options.packs.beast_mastery.core.slow_chasers	desc	When the target runs at you from range, recommends Spell 19577 (with a pet out), then Spell 5116.
 options.packs.beast_mastery.core.slow_chasers	name	Slow a Charging Target
 options.packs.beast_mastery.core.stoneform_health	desc	Recommend Spell 20594 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.beast_mastery.core.stoneform_health	name	Spell 20594 Threshold

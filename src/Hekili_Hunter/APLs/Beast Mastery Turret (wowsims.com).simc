@@ -55,6 +55,9 @@ actions+=/use_items,use_off_gcd=1,if=time>=5
 actions+=/raptor_strike,use_off_gcd=1,if=settings.melee_when_close&target.maxR<=5
 actions+=/mongoose_bite,if=settings.melee_when_close&target.maxR<=5
 actions+=/wing_clip,if=settings.melee_when_close&target.maxR<=5&!debuff.wing_clip.up
+actions+=/summon_hawk,if=settings.melee_when_close&target.maxR<=5&settings.use_summon_hawk
+actions+=/disengage,if=settings.melee_when_close&target.maxR<=5
+actions+=/intimidation,if=settings.slow_chasers&target_chasing&target.outside5&pet_out&!pet.dead
 actions+=/concussive_shot,if=settings.slow_chasers&target_chasing&target.outside8&!debuff.concussive_shot.up
 actions+=/hunters_mark,focus=2,if=!debuff.hunters_mark.up
 actions+=/serpent_sting,focus=1,if=!debuff.serpent_sting.up

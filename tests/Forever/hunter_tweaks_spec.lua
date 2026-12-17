@@ -176,7 +176,6 @@ describe("Forever Hunter tweaks (personal fork)", function()
         "serpent_sting",
         "hunters_mark",
         "arcane_shot",
-        "summon_hawk",
         "aimed_shot",
         "multi_shot",
         "sniper_shot",
@@ -184,7 +183,7 @@ describe("Forever Hunter tweaks (personal fork)", function()
     }
 
     describe("no shots inside 5 yd", function()
-        it("withholds every shot, Serpent Sting and Hunter's Mark within 5 yd, and none of them at range", function()
+        it("withholds every shot but Summon Hawk, Serpent Sting and Hunter's Mark within 5 yd, and none of them at range", function()
             local close = recsAt(3)
             for _, key in ipairs(SHOTS) do
                 assert.is_false(has(close, key), key)
@@ -205,6 +204,19 @@ describe("Forever Hunter tweaks (personal fork)", function()
             end
             assert.are.same({}, H.errors)
         end)
+    end)
+
+    it("recommends Summon Hawk, else Disengage, after the melee abilities within 5 yd", function()
+        local close = recsAt(3)
+        assert.is_true(has(close, "summon_hawk"), table.concat(close, " "))
+        assert.is_false(has(recsAt(25), "disengage"))
+        for _, id in ipairs({ 1293241, 1293525, 1293526, 1293527 }) do
+            H.ctl.known[id] = nil
+        end
+        H.Fire("SPELLS_CHANGED")
+        close = recsAt(3)
+        assert.is_true(has(close, "disengage"), table.concat(close, " "))
+        assert.are.same({}, H.errors)
     end)
 
     describe("the health limits", function()
@@ -253,9 +265,16 @@ describe("Forever Hunter tweaks (personal fork)", function()
             return last
         end
 
-        it("recommends it when the target closes in on us", function()
+        it("recommends it when the target closes in on us, Intimidation unknown", function()
+            H.ctl.known[19577] = nil
+            H.Fire("SPELLS_CHANGED")
             local recs = charge("player")
             assert.are.equal("concussive_shot", recs[1])
+            assert.are.same({}, H.errors)
+        end)
+
+        it("recommends Intimidation first when it is known and a pet is out", function()
+            assert.are.equal("intimidation", charge("player")[1])
             assert.are.same({}, H.errors)
         end)
 

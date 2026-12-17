@@ -52,8 +52,8 @@ return {
     -- silent without it) at or below 35%, each the def-int-beyond-wowsims review's default and a per-spec setting,
     -- shown in the Defensives display only while the player's health is read (rule 23). The Healthstone and healing
     -- potion lines come from the shared settings (rule 25).
-    -- hunter-tweaks (personal fork, not wowsims): melee inside 5 yd, where the shots cannot fire, and Concussive Shot
-    -- on a target running at us (Hunter.lua's target_chasing), and the white ooc_icon marker while out of combat;
+    -- hunter-tweaks (personal fork, not wowsims): melee inside 5 yd, where the shots cannot fire (with Summon Hawk and
+    -- Disengage), and Intimidation, then Concussive Shot, on a target running at us (Hunter.lua's target_chasing), and the white ooc_icon marker while out of combat;
     -- each behind its own setting (Hunter.lua, "Tweaks").
     -- hunter-tweaks: the harness pulls by pressing the first icon, so the out-of-combat marker is off there
     headers = {
@@ -67,6 +67,15 @@ return {
         {
             before = "hunters_mark",
             line = "wing_clip,if=settings.melee_when_close&target.maxR<=5&!debuff.wing_clip.up",
+        },
+        {
+            before = "hunters_mark",
+            line = "summon_hawk,if=settings.melee_when_close&target.maxR<=5&settings.use_summon_hawk",
+        },
+        { before = "hunters_mark", line = "disengage,if=settings.melee_when_close&target.maxR<=5" },
+        {
+            before = "hunters_mark",
+            line = "intimidation,if=settings.slow_chasers&target_chasing&target.outside5&pet_out&!pet.dead",
         },
         {
             before = "hunters_mark",
