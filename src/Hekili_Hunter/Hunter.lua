@@ -371,6 +371,27 @@ local function stingImmune(npcid, enabled)
     return immuneStore()[npcid] ~= nil
 end
 
+-- hunter-tweaks: the target's health under a threshold setting (`floor` percent; 0 or unset: off), for `usable`. Only in
+-- the simulation: the belief's `target` has no unit reads (exists nil there) and its usability ladder must not depend
+-- on a preference. The health is the belief's estimate (1% steps); unknown reads full, so nothing is withheld.
+local function underFloor(target, floor)
+    return target.exists == true and type(floor) == "number" and floor > 0 and target.health.pct < floor
+end
+
+-- hunter-tweaks: the target is in melee range and only the melee abilities are wanted (Beast Mastery's
+-- melee_when_close; nil on the other specs, whose packs have no such melee lines). The same test as the pack's melee
+-- lines (`target.maxR<=5`); an unknown range reads 10, so nothing is withheld.
+local IN_MELEE = "the target is in melee range"
+local function meleeOnly(target, settings)
+    return settings.melee_when_close == true and target.exists == true and target.maxR <= 5
+end
+-- A shot's `usable`. A new function each call: each runs in its own environment.
+local function atRange()
+    return function()
+        return not meleeOnly(target, settings), IN_MELEE
+    end
+end
+
 local function stings()
     return function()
         applyDebuff("target", "serpent_sting")
@@ -840,6 +861,12 @@ spec:RegisterAbilities({
         -- Mastery's alone (the marker's only pack is BM Turret): nil on the other specs. Belief-safe (no `state`, no
         -- `time`): the belief's `target` has no unit reads, so exists is nil there and the mark stays usable.
         usable = function()
+            if meleeOnly(target, settings) then
+                return false, IN_MELEE
+            end
+            if underFloor(target, settings.hunters_mark_min_health) then
+                return false, "the target's health is low"
+            end
             if not settings.ooc_marker or target.exists == nil then
                 return true
             end
@@ -923,6 +950,12 @@ spec:RegisterAbilities({
         -- hunter-tweaks: never at an elemental or mechanical target (its type is plain in combat; unknown under the
         -- Map restriction, where only the IMMUNE memory below decides), nor at a creature it was IMMUNE on
         usable = function()
+            if meleeOnly(target, settings) then
+                return false, IN_MELEE
+            end
+            if underFloor(target, settings.serpent_sting_min_health) then
+                return false, "the target's health is low"
+            end
             if settings.skip_sting_by_type ~= false then
                 local ct = target.creature_type
                 if ct == "elemental" or ct == "mechanical" then
@@ -955,6 +988,7 @@ spec:RegisterAbilities({
 
         startsCombat = true,
         known = knows(ARCANE_SHOT),
+        usable = atRange(), -- hunter-tweaks
 
         now = shares("summon_hawk", false, true),
         handler = shares("summon_hawk", false, true),
@@ -974,6 +1008,7 @@ spec:RegisterAbilities({
 
         startsCombat = true,
         known = knows(SUMMON_HAWK),
+        usable = atRange(), -- hunter-tweaks
 
         now = shares("arcane_shot", true),
         handler = shares("arcane_shot", true),
@@ -995,6 +1030,7 @@ spec:RegisterAbilities({
 
         startsCombat = true,
         known = knows(AIMED_SHOT),
+        usable = atRange(), -- hunter-tweaks
 
         now = shares("multi_shot"),
         handler = shares("multi_shot"),
@@ -1016,6 +1052,7 @@ spec:RegisterAbilities({
 
         startsCombat = true,
         known = knows({ 2643 }),
+        usable = atRange(), -- hunter-tweaks
 
         now = shares("aimed_shot"),
         handler = shares("aimed_shot"),
@@ -1037,6 +1074,7 @@ spec:RegisterAbilities({
 
         startsCombat = true,
         known = knows(SNIPER_SHOT),
+        usable = atRange(), -- hunter-tweaks
     },
 
     -- On the next main-hand swing (wowsims raptor_strike.go), paid there; its 6 s category cooldown.
@@ -1244,6 +1282,7 @@ spec:RegisterAbilities({
 
         startsCombat = true,
         known = knows({ 5116 }),
+        usable = atRange(), -- hunter-tweaks
 
         now = applies("concussive_shot", true),
         handler = applies("concussive_shot", true),
@@ -1564,8 +1603,8 @@ for _, r in ipairs({ { "stoneform", "dwarf" }, { "shatter_curse", "orc" } }) do
     spec:RegisterSetting(r[1] .. "_health", 50, option)
 end
 
--- hunter-tweaks (personal fork): the additions' switches. The two Serpent Sting ones every spec (its `usable` reads
--- them); the other three Beast Mastery's alone, the only pack whose lines read them (BM Turret).
+-- hunter-tweaks (personal fork): the additions' switches. The Serpent Sting and Hunter's Mark ones every spec (their
+-- `usable` reads them); the other three Beast Mastery's alone, the only pack whose lines read them (BM Turret).
 local TWEAKS_SECTION = { name = "Tweaks", desc = "Personal additions to the priorities." }
 spec:RegisterSetting("remember_sting_immune", true, {
     type = "toggle",
@@ -1581,10 +1620,24 @@ spec:RegisterSetting("skip_sting_by_type", true, {
     width = "full",
     section = TWEAKS_SECTION,
 })
+for _, r in ipairs({ { "serpent_sting", 1978 }, { "hunters_mark", 1130 } }) do
+    local spell = "{spell:" .. r[2] .. "}"
+    spec:RegisterSetting(r[1] .. "_min_health", 20, {
+        type = "range",
+        name = spell .. " Health Limit",
+        desc = "Stops recommending " .. spell .. " while the target's health is below this percent. 0: no limit.",
+        min = 0,
+        max = 100,
+        step = 1,
+        width = "full",
+        unit = "percent",
+        section = TWEAKS_SECTION,
+    })
+end
 spec:RegisterSetting("melee_when_close", true, {
     type = "toggle",
     name = "Melee When the Target Is Close",
-    desc = "Within 5 yards, recommends {spell:2973}, {spell:1495} and {spell:2974}.",
+    desc = "Within 5 yards, recommends {spell:2973}, {spell:1495} and {spell:2974}, and no shots, {spell:1978} or {spell:1130}.",
     width = "full",
     section = TWEAKS_SECTION,
 }, "beast_mastery")

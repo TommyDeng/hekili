@@ -1355,6 +1355,7 @@ describe("Forever Hunter through the engine", function()
         "closes the weave window in the forecast at Raptor Strike's handler: the next pick is made with it down",
         function()
             local S, F = weaveWorld(3)
+            S.settings.melee_when_close = false -- hunter-tweaks: on, it withholds the sting and the shot at 3 yd
             lines(
                 "actions+=/raptor_strike,if=window.weave.up\n"
                     .. "actions+=/arcane_shot,if=window.weave.up\n"

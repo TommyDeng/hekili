@@ -1,6 +1,6 @@
 -- tests/Forever/hunter_tweaks_spec.lua: the personal fork's Hunter additions (branch hunter-tweaks), through the real
--- engine on the Beast Mastery Turret pack: Serpent Sting's immunity memory, the melee lines inside 5 yd, and
--- Concussive Shot on a target running at us.
+-- engine on the Beast Mastery Turret pack: Serpent Sting's immunity memory, the melee lines (and no shots) inside 5 yd,
+-- the health limits of Serpent Sting and Hunter's Mark, and Concussive Shot on a target running at us.
 local ld = require("Forever.helpers.load_druid")
 local headless = require("Game.harness.headless")
 
@@ -75,8 +75,10 @@ describe("Forever Hunter tweaks (personal fork)", function()
         H.Hekili:ForceUpdate("SPELL_MISSED") -- as the engine does for our refused ability (Events.lua)
     end
 
-    before_each(function()
-        H = headless.new({ character = character(), pack = "Beast Mastery Turret (wowsims.com)" })
+    -- in combat at a live target 25 yd away; `raw`: the facade rows the client answers (headless.new)
+    local function start(raw)
+        H = headless.new({ character = character(), pack = "Beast Mastery Turret (wowsims.com)", raw = raw })
+        H.ctl.healthPlain = raw ~= nil -- the raw rows read the player's health too
         H.ctl.exists.pet = true -- no Call Pet in the way
         H.ctl.level.target, H.ctl.distance.target = 60, 25
         H.ctl.guid.target = guidOf(IMMUNE_NPC)
@@ -85,6 +87,9 @@ describe("Forever Hunter tweaks (personal fork)", function()
         H.Fire("PLAYER_REGEN_DISABLED")
         assert.is_true(H.Hekili.Engine.Subscribe("Primary", function() end))
         t = H.ctl.now
+    end
+    before_each(function()
+        start()
     end)
 
     it("loads without errors", function()
@@ -151,6 +156,86 @@ describe("Forever Hunter tweaks (personal fork)", function()
             assert.is_true(close[1] == "raptor_strike" or close[1] == "wing_clip", tostring(close[1]))
             local far = recsAt(25)
             assert.is_false(has(far, "raptor_strike") or has(far, "wing_clip") or has(far, "mongoose_bite"))
+            assert.are.same({}, H.errors)
+        end)
+    end)
+
+    -- one of our settings, for the running engine and the saved profile
+    local function set(key, value)
+        H.Hekili.State.settings[key] = value
+        for _, s in pairs(H.Hekili.DB.profile.specs or {}) do
+            if type(s) == "table" and s.settings then
+                s.settings[key] = value
+            end
+        end
+    end
+    local SHOTS = {
+        "serpent_sting",
+        "hunters_mark",
+        "arcane_shot",
+        "summon_hawk",
+        "aimed_shot",
+        "multi_shot",
+        "sniper_shot",
+        "concussive_shot",
+    }
+
+    describe("no shots inside 5 yd", function()
+        it("withholds every shot, Serpent Sting and Hunter's Mark within 5 yd, and none of them at range", function()
+            local close = recsAt(3)
+            for _, key in ipairs(SHOTS) do
+                assert.is_false(has(close, key), key)
+                assert.is_false((H.Hekili.State:IsUsable(key)), key)
+            end
+            recsAt(25)
+            for _, key in ipairs(SHOTS) do
+                assert.is_true((H.Hekili.State:IsUsable(key)), key)
+            end
+            assert.are.same({}, H.errors)
+        end)
+
+        it("keeps them within 5 yd with the setting off", function()
+            set("melee_when_close", false)
+            recsAt(3)
+            for _, key in ipairs(SHOTS) do
+                assert.is_true((H.Hekili.State:IsUsable(key)), key)
+            end
+            assert.are.same({}, H.errors)
+        end)
+    end)
+
+    describe("the health limits", function()
+        -- the target's health as the client has it: in game it is hidden in combat and the belief estimates it
+        before_each(function()
+            start({ "UnitHealth", "UnitHealthMax" })
+        end)
+        local function healthAt(pct)
+            H.ctl.unitHealth.target, H.ctl.unitHealthMax.target = pct, 100
+            H.Fire("UNIT_HEALTH", "target")
+            H.Fire("PLAYER_TARGET_CHANGED")
+            recsAt(25)
+            return recsAt(25)
+        end
+
+        it("withholds Serpent Sting and Hunter's Mark below 20% by default, and not at or above it", function()
+            for _, key in ipairs({ "serpent_sting", "hunters_mark" }) do
+                healthAt(50)
+                assert.is_true((H.Hekili.State:IsUsable(key)), key)
+                healthAt(20)
+                assert.is_true((H.Hekili.State:IsUsable(key)), key)
+                local low = healthAt(15)
+                assert.is_false((H.Hekili.State:IsUsable(key)), key)
+                assert.is_false(has(low, key), key)
+            end
+            assert.is_true((H.Hekili.State:IsUsable("arcane_shot"))) -- the other shots have no limit
+            assert.are.same({}, H.errors)
+        end)
+
+        it("has one limit per spell, and 0 turns it off", function()
+            set("serpent_sting_min_health", 0)
+            healthAt(15)
+            assert.is_true((H.Hekili.State:IsUsable("serpent_sting")))
+            assert.is_false((H.Hekili.State:IsUsable("hunters_mark")))
             assert.are.same({}, H.errors)
         end)
     end)

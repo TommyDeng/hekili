@@ -130,6 +130,14 @@ return {
         itIT = "Rip",
         zhCN = "撕扯",
     },
+    [1130] = {
+        enUS = "Hunter's Mark",
+        deDE = "Mal des Jägers",
+        esES = "Marca del cazador",
+        frFR = "Marque du chasseur",
+        itIT = "Hunter's Mark",
+        zhCN = "猎人印记",
+    },
     [1160] = {
         enUS = "Demoralizing Shout",
         deDE = "Demoralisierender Ruf",
