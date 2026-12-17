@@ -80,14 +80,13 @@ describe("Survival's priority tabs", function()
             "potion",
             "use_defensive_items_health",
         }, above)
-        -- hunter-tweaks: the Serpent Sting switches and the two health limits are read from code (their `usable`), so
+        -- hunter-tweaks: the Serpent Sting switch and the two health limits are read from code (their `usable`), so
         -- every tab shows them
         assert.are.same({
             "hunters_mark_min_health",
             "rapid_fire_at_pull",
-            "remember_sting_immune",
             "serpent_sting_min_health",
-            "skip_sting_by_type",
+            "skip_sting_immune",
             "use_aimed_shot",
             "use_arcane_shot",
             "use_multi_shot",
@@ -103,9 +102,8 @@ describe("Survival's priority tabs", function()
         ))
         assert.are.same({
             "hunters_mark_min_health",
-            "remember_sting_immune",
             "serpent_sting_min_health",
-            "skip_sting_by_type",
+            "skip_sting_immune",
             "use_summon_hawk",
         }, melee)
         assert.are.same({}, H.errors)

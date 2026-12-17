@@ -364,8 +364,8 @@ local function npcOf(guid)
     end
     return tonumber(guid:match("(%d+)%-%x+$"))
 end
-local function stingImmune(npcid, enabled)
-    if enabled == false or type(npcid) ~= "number" or npcid <= 0 then
+local function stingImmune(npcid)
+    if type(npcid) ~= "number" or npcid <= 0 then
         return false
     end
     return immuneStore()[npcid] ~= nil
@@ -956,13 +956,14 @@ spec:RegisterAbilities({
             if underFloor(target, settings.serpent_sting_min_health) then
                 return false, "the target's health is low"
             end
-            if settings.skip_sting_by_type ~= false then
-                local ct = target.creature_type
-                if ct == "elemental" or ct == "mechanical" then
-                    return false, "the target is an elemental or mechanical"
-                end
+            if settings.skip_sting_immune == false then
+                return true
             end
-            return not stingImmune(target.npcid, settings.remember_sting_immune), "the target is immune to it"
+            local ct = target.creature_type
+            if ct == "elemental" or ct == "mechanical" then
+                return false, "the target is an elemental or mechanical"
+            end
+            return not stingImmune(target.npcid), "the target is immune to it"
         end,
 
         now = stings(),
@@ -1606,17 +1607,10 @@ end
 -- hunter-tweaks (personal fork): the additions' switches. The Serpent Sting and Hunter's Mark ones every spec (their
 -- `usable` reads them); the other three Beast Mastery's alone, the only pack whose lines read them (BM Turret).
 local TWEAKS_SECTION = { name = "Tweaks", desc = "Personal additions to the priorities." }
-spec:RegisterSetting("remember_sting_immune", true, {
+spec:RegisterSetting("skip_sting_immune", true, {
     type = "toggle",
-    name = "Remember {spell:1978} Immunity",
-    desc = "After {spell:1978} is immune on a creature, never recommends it there again (saved across reloads). /hekimmune lists them; /hekimmune clear forgets them.",
-    width = "full",
-    section = TWEAKS_SECTION,
-})
-spec:RegisterSetting("skip_sting_by_type", true, {
-    type = "toggle",
-    name = "No {spell:1978} on Immune Types",
-    desc = "Never recommends {spell:1978} when the target is an elemental or a mechanical (types that are often immune).",
+    name = "Skip {spell:1978} If Immune",
+    desc = "Never recommends {spell:1978} on an elemental or a mechanical, nor on a creature it was once immune on (remembered across reloads). /hekimmune lists them; /hekimmune clear forgets them.",
     width = "full",
     section = TWEAKS_SECTION,
 })

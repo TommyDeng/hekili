@@ -139,13 +139,16 @@ describe("Forever Hunter tweaks (personal fork)", function()
         it("recommends it again with the setting off", function()
             fireImmune(IMMUNE_NPC, 1978)
             assert.is_false(has(recsAt(25), "serpent_sting"))
-            H.Hekili.State.settings.remember_sting_immune = false
+            H.Hekili.State.settings.skip_sting_immune = false
             local spec = H.Hekili.DB and H.Hekili.DB.profile and H.Hekili.DB.profile.specs
             for _, s in pairs(spec or {}) do
                 if type(s) == "table" and s.settings then
-                    s.settings.remember_sting_immune = false
+                    s.settings.skip_sting_immune = false
                 end
             end
+            assert.is_true(has(recsAt(25), "serpent_sting"))
+            H.ctl.creature.target = "elemental" -- the one switch covers the creature types too
+            H.Hekili:ForceUpdate("test")
             assert.is_true(has(recsAt(25), "serpent_sting"))
         end)
     end)
