@@ -560,6 +560,10 @@ spec:RegisterStateExpr("target_chasing", function()
     end
     return Facade.UnitIsUnit("targettarget", "player") ~= false
 end)
+-- hunter-tweaks: the target's target is us (or unknown: a secret answer), for Disengage in melee.
+spec:RegisterStateExpr("target_on_me", function()
+    return Facade.UnitIsUnit("targettarget", "player") ~= false
+end)
 
 -- The Beast Within (1223758, Forever; L1058): while the pet is under our Bestial Wrath we rage too, +10% damage (no
 -- read: the addon models no damage) and every mana cost -50% (DB2: A_DUMMY 10 and -50 on the caster, no class mask;
@@ -1631,7 +1635,7 @@ end
 spec:RegisterSetting("melee_when_close", true, {
     type = "toggle",
     name = "Melee When the Target Is Close",
-    desc = "Within 5 yards, recommends {spell:2973}, {spell:781}, {spell:1495}, {spell:1293241} and {spell:2974}, and no shots, {spell:1978} or {spell:1130}.",
+    desc = "Within 5 yards, recommends {spell:2973}, {spell:781}, {spell:1495}, {spell:1293241} and {spell:2974} ({spell:781} only while the target is attacking you), and no shots, {spell:1978} or {spell:1130}.",
     width = "full",
     section = TWEAKS_SECTION,
 }, "beast_mastery")
@@ -1751,8 +1755,8 @@ spec:RegisterPack(
 )
 spec:RegisterPack(
     "Beast Mastery Turret (wowsims.com)",
-    20261218001,
-    [[Hekili:vNvWUnUnq0VLCXnbnqo2jzB2G1fOlAl2Dr3GI1PxLmT4ilwljQssf3CXF77qAzjkBsBf7EPxsuiN59MHKd58qchf(C4u1RLq40ss8sYc8dkrbHpn(MXVB04rpCZnJcNwqYXj(iqKQ1Z(k(tq866zpxjeaoWLR4RKSCzqmp)knqVMXjunYLcEcldDLeRy8czqPaqJMtutIjzzrLG6AwYKlWFhXRud0FeqbcDWfksguOcY4fq0kEwsauqMNb01FzpS(XjdfWlSxGT4Tff32MwvGXVmkNiwAyNcZRsscShpOQ0TZezjeJbBsKkfIsjR2aHbG9NZgMZpJpEEIwqbmjeqrmCDLeWGjjArmDYiT9PajtLgSSGVQyq9FugR(WejOuSIfYGwVJ2mVn0CECelMxSpWn(RnrV(bcBhLkmNs4I8(fenM7igKPefgIrXvcj0t4SDXbKBgXq6PSKz5UhWrZIk56rov8BrWbfAmPqcui1hnykixEk84aghKbzvfGmkJTivTplkwo8ZtU32H5zConkPs8A)mhRabXsmI6N5z4TwPKcQmAUaReuP9ZnqQyKSOvcsp9qqkzyAWeooJ4WCkKZlyXrIkxhQC4qo5V5cS0PG49OIdV024zd3DoOqsKkbBPJOQ5KqoKb4vqPqruCgxcdueXc8QMCY)(TpStEYKqXc8zJtfaCzAbhnjAoMhNkiYQ8CDPr9TX9fIbDo7BbIn2R01EXzSY3eYBFtPXB7xcquzf4(ddFPvVtBdSmJVkkoLGfbYAqn)jo5woWNnKmkC)G9EdXMb8E64kPPwwMYvNijp0Kj7G3o5tN3ut4OLtg3N3w1BEGOeF3dpwQl6347iBF7yWoolWczIaNd(NkZBE6ovMKMs0aC5L(2G7UZteXKInP1vdWDmkFvacrafVs)QUH6USKZPWeCPbbRYC89uO0uQEZJwg35BlBpWHE)eFHxMTHZA89HZAYDGZIOUWH5eD)tEgWAMQZfbvzkMBhAN6ab8fBMjWkGQFTBNt0R)s40xWZIOX70LlfKX9Sl3hxpd7XB9S6XgIDRaiORNHVGsWWD9SF5p)J1ZWHxpZlGvSH6ogL1vpdPLYHZRyzu8x5biUzxDnYJGuiZWEYP43CnVm56zekE68hWpwcVkdwp7xjkYJoINl)6NFgbjvPkLpoC4cMkTAUofgUJPxHyIbf5U5ZV9UhgttsEFq40ugLcfHZdNQdm1NnFQd6WPF6VE65F7BpoxNDyDTj5cNMXKk5Mw)RBAg)JNmYmQBNn8JHtJf4T9cgjC6BPr4TYiq)RBLouHBHEXElIT(12(S2ZB9hvUV2Qfi7j0qDNFO8lnOfU9NouhHtRpn9)XLWJ3W5EAncNA1tIoJBiT10dVy7qhIFq3kNrd59NrESRCLwgAMrtX7ohkCiHXIg7z1u9tNbv7lNX)kOLTAAF4mPLTRkNdZCR5AYF)zqUFPp(Jah(OdJr34noQ7i3pK2ARmy5VM)Oy1k7YGK)k8JJuJImds(R4pos7jwZGO)Y5JJOToody(lKpkyTs8mi5VE9OizR(ZGL)cYJI1Ecdna6Vu7Oa2Oz0aK)YM(Q15GlOT6nnVZ4V4O)S1SiVv6Pbz)LkVDK7Oj1GU)YN(IUxTMwxJBnOMu)vA9MuxYqBjSzudD94v1(RB0H40wETf)AO2Fr7jq9HKSA1(t35mHH)kEV9dAKRQBGYBNHJ9x77tGBdSw1sDSXGR)Ra(pr3RDhFD1yBo4G2gT5)ka6HjEm3K0gUBTf1fukBAG13z9dm3T2ZzfYB6qwla3SBAuG3zv4ewe2OeVZYQRC9w)3JDkYW9N6(Vv7u0N7Bz8PB7X9BDvUBbv7yAK6XLwDL0BDTB7yAKoGKQnECCP((p3OC(V5IuPs5OIHpblzzmu88VxRn24r43p]]
+    20261218002,
+    [[Hekili:vNvxVTTnu0Fl5fVeSc5y32T0G6bSITH2I1IH6SxLmL4vwCwsuJKQE5f9BFxsBlrjr6Q4Sx2ljYI8Eox(XL8CSdxe(q46ssbeU(DarQA28j8VG4XMnpulea(IR3Z3lzfYGeEXnHRPefe(5L3U8hwSCXD3E7YW1vKhZ5eQgQmgLcLHX4lf8uwoIljrX4LYGkbGietuRsi55rvG6fS0vxH)pIxRMPFiGce6SRuKCOufKZlHO9880aOKeNd0MpocRVF1Cb8v2xHt4Dcf39nRUehCYOcIyNHDkexNMgy)(G6k3btKvqcMSPrQmikJS)aegag3Mnmp)r83ECI9Gc4GqaLjWlQLaMmPrBtORwO7FgqYvzb7k57lND8dvjQ3UsckfRCRmOl6OdTBdnNNeXs4LJbUnEDx0ZFGWoqPchtPCrX0sI2U7ihKzefMIrj1cjmr4SdXbKhEJH0lzkZkCpGJDlQIRFZLIFhcoOqJjfsHsPERbtbfYlHhhW4GmiVUeKr5STzQXSOyfWpT612beNZ50O0AXJtR7yfii2Hz006EojzxgPKkJIfyLGkBAHbsfJKhTxqMyecsfdhgmHJ9io6ofk4LSKirTRnvocOG8xCbw6us8UvXru6(4zb39yqHKivc2ohzv7oHcihWJGYGYOKCUeMPiIT4rnfK)5lVDW4KjHYTKTWtbGJFmc3nxa9Me4LB5y)JIXb1tbXENquxuORtoE08uHywVcblqSXEVUqmjNv9Kq(0fmTrBFTaIkRexSy4DQ6LDBGL589rjzeSIqEAst)rSXtCG3Hizu41ZgDHInd4H2j1stHTmJRUqsURDKmaVbJNExWMYXEUA5uUOvV4bIk8sqCpQ(eGdXUWo2EDyqWcSQMiW2G)U2CbOwtZQSmIgGRV23cC)vEIiHuEyyDZmCfJY3hGqeqXZ3VPFQoKLcofwHtniy1MTVxcLM62BV3QZ9E2QVNztVFIVYlZ2Wz9(XWz14a4SiQpC4yIoENNbS2M6DqqDUI5oGUMotcF1HwcSsOJx9nyhDZhDkMvlKlC97)Zp)WV(L7J1AIXnRgjXHR)kU1fXEqe5mPsQf)2kwe)WNnkRpkJl8DNKbhU(Kuq8jbEuNGrcx)uKegQq69GDNerB0pHPoYx6js76YEzM76wnuVYduJLc3dq)YLrqX8g1HqW15))nf2PFoCT1fS6HHfsFBXyJ0HFUj7t6YphLouORH81EGSvc(tlThQCxtXp4JcBz5prACOOxt1p6BJDNe9N3YYyT(AAV7m02PC)5ZmBOlan5VXd5oKZ)8Ya)(d0PXIB9Kh2ggoxcCuVQblF18DEjMks(QW7SzmvK8vXp2bYur0x5CpZjtfmFfYD(wMks(QxTT0mvS8vqoYTZub0xPwRrOPcKVYMEEKM0bQFd1)M7z8vC0AF6sqUNnkdn(QB65R6sOYGUVAjlrwxc2EnEzi1xzxRxQlIsxoYm05RM02IMtgNUlkhw1mu7RcEGxRNj7NZdNjn8v(3xCOXzMwa10KjU03bb9SZ1c7cxWo05Nb3HNhCWWw0HVmB0tMTMU(MdTP4)eVHM8XCSs3G7evANHMvsJ1WEuFbmFWIyVXn6nPs2kx2vL5j5UEA7L2TzX2b94JMw1r47qnpNhCjEsn847un7S0lptZSQHhFNV1zr1zTxFxSgK8DOvN3vViz1fnsE9x5ESpzFVHhxyJRz5Qpy(TAOGmzI)aq33SbTS1S547MJk(b0wCZMJ(2A28Z)XV3SbFDZgVawZMRnakp(1fnNwjNRthk(VIae38BEbYJGukZrh6u8zUMxMSzdHILCFh(Wo4rzqZMFHOi37iFU(tF4beKmLQsE)85BzQS6y9qy(GUEdIjMuKxfh)YxD3sAA6BcWz5AvgxeU(9WowodH73o2B9uN6Xkq)ZELStF)Tkm8F)]]
 )
 spec:RegisterPack(
     "Marksmanship Turret (wowsims.com)",

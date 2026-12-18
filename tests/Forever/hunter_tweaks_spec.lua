@@ -207,8 +207,10 @@ describe("Forever Hunter tweaks (personal fork)", function()
     end)
 
     it("recommends Disengage and Summon Hawk among the melee abilities within 5 yd", function()
+        H.ctl.unitIs.targettarget = "player"
         local close = recsAt(3)
         assert.is_true(has(close, "summon_hawk"), table.concat(close, " "))
+        assert.is_true(has(close, "disengage"), table.concat(close, " "))
         assert.is_false(has(recsAt(25), "disengage"))
         for _, id in ipairs({ 1293241, 1293525, 1293526, 1293527 }) do
             H.ctl.known[id] = nil
@@ -216,6 +218,14 @@ describe("Forever Hunter tweaks (personal fork)", function()
         H.Fire("SPELLS_CHANGED")
         close = recsAt(3)
         assert.is_true(has(close, "disengage"), table.concat(close, " "))
+        assert.are.same({}, H.errors)
+    end)
+
+    it("withholds Disengage within 5 yd while the target attacks someone else", function()
+        H.ctl.unitIs.targettarget = "pet"
+        local close = recsAt(3)
+        assert.is_false(has(close, "disengage"), table.concat(close, " "))
+        assert.is_true(has(close, "raptor_strike") or has(close, "wing_clip"), table.concat(close, " "))
         assert.are.same({}, H.errors)
     end)
 

@@ -25381,7 +25381,7 @@ options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	va
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r [Item 13444] - |cFFFFD100|cffffd100time>=5|r|r
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r |cff00ccff[Use Items]|r - |cFFFFD100|cffffd100time>=5|r|r
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 2973 - |cFFFFD100|cffffd100settings.melee_when_close&target.maxR<=5|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 781 - |cFFFFD100|cffffd100settings.melee_when_close&target.maxR<=5|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 781 - |cFFFFD100|cffffd100settings.melee_when_close&target.maxR<=5&target_on_me|r|r
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 1495 - |cFFFFD100|cffffd100settings.melee_when_close&target.maxR<=5|r|r
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 1293241 - |cFFFFD100|cffffd100settings.melee_when_close&target.maxR<=5&settings.use_summon_hawk|r|r
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0023	|cFFFFD10023.|r Spell 2974 - |cFFFFD100|cffffd100settings.melee_when_close&target.maxR<=5&!debuff.wing_clip.up|r|r
@@ -25746,7 +25746,7 @@ options.packs.beast_mastery.core.healthstone_health	desc	Recommend Healthstone i
 options.packs.beast_mastery.core.healthstone_health	name	Healthstone Threshold
 options.packs.beast_mastery.core.hunters_mark_min_health	desc	Stops recommending Spell 1130 while the target's health is below this percent. 0: no limit.
 options.packs.beast_mastery.core.hunters_mark_min_health	name	Spell 1130 Health Limit
-options.packs.beast_mastery.core.melee_when_close	desc	Within 5 yards, recommends Spell 2973, Spell 781, Spell 1495, Spell 1293241 and Spell 2974, and no shots, Spell 1978 or Spell 1130.
+options.packs.beast_mastery.core.melee_when_close	desc	Within 5 yards, recommends Spell 2973, Spell 781, Spell 1495, Spell 1293241 and Spell 2974 (Spell 781 only while the target is attacking you), and no shots, Spell 1978 or Spell 1130.
 options.packs.beast_mastery.core.melee_when_close	name	Melee When the Target Is Close
 options.packs.beast_mastery.core.ooc_marker	desc	Shows a white 退出战斗 icon first (after any pet or buff the priority still wants) out of combat with no live enemy targeted. Never shown in combat. Out of combat with an enemy targeted, the opener stays first.
 options.packs.beast_mastery.core.ooc_marker	name	Show Out of Combat

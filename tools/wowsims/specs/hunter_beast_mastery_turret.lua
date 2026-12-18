@@ -63,7 +63,7 @@ return {
         { first = true, line = "deterrence,use_off_gcd=1,if=health.known&health.pct<=settings.deterrence_health" },
         { first = true, line = "ooc_icon,use_off_gcd=1,if=settings.ooc_marker" },
         { before = "hunters_mark", line = "raptor_strike,use_off_gcd=1,if=settings.melee_when_close&target.maxR<=5" },
-        { before = "hunters_mark", line = "disengage,if=settings.melee_when_close&target.maxR<=5" },
+        { before = "hunters_mark", line = "disengage,if=settings.melee_when_close&target.maxR<=5&target_on_me" },
         { before = "hunters_mark", line = "mongoose_bite,if=settings.melee_when_close&target.maxR<=5" },
         {
             before = "hunters_mark",
