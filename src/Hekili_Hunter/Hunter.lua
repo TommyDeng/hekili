@@ -380,10 +380,11 @@ end
 
 -- hunter-tweaks: the target is in melee range and only the melee abilities are wanted (Beast Mastery's
 -- melee_when_close; nil on the other specs, whose packs have no such melee lines). The same test as the pack's melee
--- lines (`target.maxR<=5`); an unknown range reads 10, so nothing is withheld.
+-- lines (`target.maxR<=8`: LibRangeCheck reads 5-8 yd in melee of a big target); an unknown range reads 10, so
+-- nothing is withheld.
 local IN_MELEE = "the target is in melee range"
 local function meleeOnly(target, settings)
-    return settings.melee_when_close == true and target.exists == true and target.maxR <= 5
+    return settings.melee_when_close == true and target.exists == true and target.maxR <= 8
 end
 -- A shot's `usable` (not Summon Hawk's: it is one of the melee lines). A new function each call: each runs in its own
 -- environment.
@@ -1096,6 +1097,7 @@ spec:RegisterAbilities({
 
         startsCombat = true,
         onNextSwing = true,
+        swingReach = 8, -- hunter-tweaks: as meleeOnly's, a 5-8 yd bracket can be melee on a big target
         known = knows(RAPTOR_STRIKE),
 
         usable = function()
@@ -1635,7 +1637,7 @@ end
 spec:RegisterSetting("melee_when_close", true, {
     type = "toggle",
     name = "Melee When the Target Is Close",
-    desc = "Within 5 yards, recommends {spell:2973}, {spell:781}, {spell:1495}, {spell:1293241} and {spell:2974} ({spell:781} only while the target is attacking you), and no shots, {spell:1978} or {spell:1130}.",
+    desc = "Within 8 yards, recommends {spell:2973}, {spell:781}, {spell:1495}, {spell:1293241} and {spell:2974} ({spell:781} only while the target is attacking you), and no shots, {spell:1978} or {spell:1130}.",
     width = "full",
     section = TWEAKS_SECTION,
 }, "beast_mastery")
@@ -1755,8 +1757,8 @@ spec:RegisterPack(
 )
 spec:RegisterPack(
     "Beast Mastery Turret (wowsims.com)",
-    20261218002,
-    [[Hekili:vNvxVTTnu0Fl5fVeSc5y32T0G6bSITH2I1IH6SxLmL4vwCwsuJKQE5f9BFxsBlrjr6Q4Sx2ljYI8Eox(XL8CSdxe(q46ssbeU(DarQA28j8VG4XMnpulea(IR3Z3lzfYGeEXnHRPefe(5L3U8hwSCXD3E7YW1vKhZ5eQgQmgLcLHX4lf8uwoIljrX4LYGkbGietuRsi55rvG6fS0vxH)pIxRMPFiGce6SRuKCOufKZlHO9880aOKeNd0MpocRVF1Cb8v2xHt4Dcf39nRUehCYOcIyNHDkexNMgy)(G6k3btKvqcMSPrQmikJS)aegag3Mnmp)r83ECI9Gc4GqaLjWlQLaMmPrBtORwO7FgqYvzb7k57lND8dvjQ3UsckfRCRmOl6OdTBdnNNeXs4LJbUnEDx0ZFGWoqPchtPCrX0sI2U7ihKzefMIrj1cjmr4SdXbKhEJH0lzkZkCpGJDlQIRFZLIFhcoOqJjfsHsPERbtbfYlHhhW4GmiVUeKr5STzQXSOyfWpT612beNZ50O0AXJtR7yfii2Hz006EojzxgPKkJIfyLGkBAHbsfJKhTxqMyecsfdhgmHJ9io6ofk4LSKirTRnvocOG8xCbw6us8UvXru6(4zb39yqHKivc2ohzv7oHcihWJGYGYOKCUeMPiIT4rnfK)5lVDW4KjHYTKTWtbGJFmc3nxa9Me4LB5y)JIXb1tbXENquxuORtoE08uHywVcblqSXEVUqmjNv9Kq(0fmTrBFTaIkRexSy4DQ6LDBGL589rjzeSIqEAst)rSXtCG3Hizu41ZgDHInd4H2j1stHTmJRUqsURDKmaVbJNExWMYXEUA5uUOvV4bIk8sqCpQ(eGdXUWo2EDyqWcSQMiW2G)U2CbOwtZQSmIgGRV23cC)vEIiHuEyyDZmCfJY3hGqeqXZ3VPFQoKLcofwHtniy1MTVxcLM62BV3QZ9E2QVNztVFIVYlZ2Wz9(XWz14a4SiQpC4yIoENNbS2M6DqqDUI5oGUMotcF1HwcSsOJx9nyhDZhDkMvlKlC97)Zp)WV(L7J1AIXnRgjXHR)kU1fXEqe5mPsQf)2kwe)WNnkRpkJl8DNKbhU(Kuq8jbEuNGrcx)uKegQq69GDNerB0pHPoYx6js76YEzM76wnuVYduJLc3dq)YLrqX8g1HqW15))nf2PFoCT1fS6HHfsFBXyJ0HFUj7t6YphLouORH81EGSvc(tlThQCxtXp4JcBz5prACOOxt1p6BJDNe9N3YYyT(AAV7m02PC)5ZmBOlan5VXd5oKZ)8Ya)(d0PXIB9Kh2ggoxcCuVQblF18DEjMks(QW7SzmvK8vXp2bYur0x5CpZjtfmFfYD(wMks(QxTT0mvS8vqoYTZub0xPwRrOPcKVYMEEKM0bQFd1)M7z8vC0AF6sqUNnkdn(QB65R6sOYGUVAjlrwxc2EnEzi1xzxRxQlIsxoYm05RM02IMtgNUlkhw1mu7RcEGxRNj7NZdNjn8v(3xCOXzMwa10KjU03bb9SZ1c7cxWo05Nb3HNhCWWw0HVmB0tMTMU(MdTP4)eVHM8XCSs3G7evANHMvsJ1WEuFbmFWIyVXn6nPs2kx2vL5j5UEA7L2TzX2b94JMw1r47qnpNhCjEsn847un7S0lptZSQHhFNV1zr1zTxFxSgK8DOvN3vViz1fnsE9x5ESpzFVHhxyJRz5Qpy(TAOGmzI)aq33SbTS1S547MJk(b0wCZMJ(2A28Z)XV3SbFDZgVawZMRnakp(1fnNwjNRthk(VIae38BEbYJGukZrh6u8zUMxMSzdHILCFh(Wo4rzqZMFHOi37iFU(tF4beKmLQsE)85BzQS6y9qy(GUEdIjMuKxfh)YxD3sAA6BcWz5AvgxeU(9WowodH73o2B9uN6Xkq)ZELStF)Tkm8F)]]
+    20261218003,
+    [[Hekili:vN13VTTnq4)wYlEjyfYXXTDPb1dyfBdTfRbd1zVkzkPtwCwsuJKQE5f)3(osBlsjrMi7Mx2lj28U7774poY7doCw4dHltjsi8(BU(M3o7Mz3E91ZdxkFSgcxwts2qwJFOIuI)9dari3T6l4Fb(J7w9qdNd4axULTvqlfbjSYRur9ybJK6b5uqKmsOUB3kzoSB1HXMMX4W3a(UvPqgPPaD)x(Z)y3kC4DR8cydDQOgsetZBQqtttRftJBOfP4)kdqClU6vipCsLOaZ2u8ZmfVuXUvK0uw1pGFyd8Oiy3QFLij35iFU8lF6beKCPSwC30PRPY8My1uyApxVcXetkYRJJN)6BVjnl7DbHlvPJ8tvHXHlrFeuwvV1SAolJwG7aKejAveuZbe9yICrcPOiQgKVIMT4c8)rSg5e1hcsbs6KlKKcOsguWQGOTSISaOIexGtZppaRFCXumjPFdoI3ruC77(1trujHVrZEke3KLfypEqtT7GjQ9emzZIWD4OCY29qObyOnBy((NXp)8e9ifWjbhQsGx1iamzYIwNKUyMY)CGuiZd2uX2wn5WxQtKVFHaKsA1ArGj6O92THMXsIOjSQHa3gVYf16hE4YkqHeNt4jPYXLeTU7ihe5ejMIrjnCbms4SdXbK7hrt65SKzfUhWr3IQzQrox8ni4GcfM4flqLqD0GkHsX5WJdyCqgu0ubIOc66C5qwK0s4Nx8g7aIlyS0OSg(JJZDSce4BWmACUxG30NtQsfrXCSsqMpUWaHKskI2YjJmcoPMItdk3XzehUNcLSkAseVX1Hkhbus(BghlDQiEpQ4ikLpE2WDphKijcjNUXrw1EsOeka8kOCOkkPGjGjscFnEvtj5F)67xCBN5jvavRXNApfao81i80Cj0zrGvTMH(hfJtQtbXo3q0uwQQtoC18yHysNcblqSXERQqmPGwFsiF8bM2OTFwarLwHBwuSLd12UnWIc22OKCcwrioUOP(kA8ih4BicAk8MjdEqXMb8s7KgHUWwKZKNjjMzsp86nF68aBgd9CXnJ5Hw1MhWRXhbXZOQBa2h7m7y74qVG5yvnHJ2G)Pr)aOQ7Vf55efaxEPVn4U78eEcPA)06Qj4owkBBacra2qfCv3uTplLSuybU0GG1Op(EouQRBV(olN78zlFFId9(j(cVmBdN14dHZYyp4SiQlC4CkD4jpnyTM6Cra2Km1DagtprcFXElbwj0HN(6DIE3NdxQ6AlC5h)R7F43(6DXQ2XXtM6UXdxwqfsHsqqBpG4xUxl(4q3zHFiCzchVVItjHlpL(6o2vmg)HoddLy)ZEX(iIM4mDdQICU)SYDHNbiBdkOETFO83PRbUHMdvz4YdYF()ZsO1BKQu2cPNVFQbTsBi1yY1ITFsD0MTb0JDNRG8nExbE(8UF33ggATOO4TFpu4OJClASTQO6Ng9c0Zt9WU1TQcm2u0E7lmT0(nX3LzJzf5V7fKC)D2BYah(OsJzxp684qdNgiTLkOXQFn)jGLrfHgP(v4NcsTcm0in(kEh5uFThAehF5SJCZswIgS(fYNaygflAK6xVEcizlMrJ14lihG1aDoAahFP2aaBLaPbA8LnJT79olOg5t63z6xCC6O3rkK1k(rzvAA8)w5yPXA93wILgD)Vwow09kDY6oDRbvK6VxLrtQlvvgcBhvtN)(zodzqo0Az41wlNMA)pfFgu)ukWS6fQRnDA0V83zNFJPLrTMmvpwku7Frq72TTknxW2xgxlUZ042)(at3ADv4zd9lIap9bhCKO9)Wb4468rFTIfvNbt711PAIcQfTDa7R(4jSn32Mff7BX25MXXflLav9XdTcv3Z15(Vu7Cuv6FA4)wTZrUPVLK7NpI736ke1ckZykKgXLwDvOADTRzmfspH(Q9r88kx9FgaPnNMMc6FxgsJmNHQe(iSHwq3T6YF)WpOJ2XW)7p]]
 )
 spec:RegisterPack(
     "Marksmanship Turret (wowsims.com)",

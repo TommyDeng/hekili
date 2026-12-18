@@ -52,7 +52,7 @@ return {
     -- silent without it) at or below 35%, each the def-int-beyond-wowsims review's default and a per-spec setting,
     -- shown in the Defensives display only while the player's health is read (rule 23). The Healthstone and healing
     -- potion lines come from the shared settings (rule 25).
-    -- hunter-tweaks (personal fork, not wowsims): melee inside 5 yd, where the shots cannot fire (with Summon Hawk and
+    -- hunter-tweaks (personal fork, not wowsims): melee inside 8 yd (a 5-8 yd bracket can be melee on a big target), where the shots cannot fire (with Summon Hawk and
     -- Disengage), and Intimidation, then Concussive Shot, on a target running at us (Hunter.lua's target_chasing), and the white ooc_icon marker while out of combat;
     -- each behind its own setting (Hunter.lua, "Tweaks").
     -- hunter-tweaks: the harness pulls by pressing the first icon, so the out-of-combat marker is off there
@@ -62,16 +62,16 @@ return {
     extra = {
         { first = true, line = "deterrence,use_off_gcd=1,if=health.known&health.pct<=settings.deterrence_health" },
         { first = true, line = "ooc_icon,use_off_gcd=1,if=settings.ooc_marker" },
-        { before = "hunters_mark", line = "raptor_strike,use_off_gcd=1,if=settings.melee_when_close&target.maxR<=5" },
-        { before = "hunters_mark", line = "disengage,if=settings.melee_when_close&target.maxR<=5&target_on_me" },
-        { before = "hunters_mark", line = "mongoose_bite,if=settings.melee_when_close&target.maxR<=5" },
+        { before = "hunters_mark", line = "raptor_strike,use_off_gcd=1,if=settings.melee_when_close&target.maxR<=8" },
+        { before = "hunters_mark", line = "disengage,if=settings.melee_when_close&target.maxR<=8&target_on_me" },
+        { before = "hunters_mark", line = "mongoose_bite,if=settings.melee_when_close&target.maxR<=8" },
         {
             before = "hunters_mark",
-            line = "summon_hawk,if=settings.melee_when_close&target.maxR<=5&settings.use_summon_hawk",
+            line = "summon_hawk,if=settings.melee_when_close&target.maxR<=8&settings.use_summon_hawk",
         },
         {
             before = "hunters_mark",
-            line = "wing_clip,if=settings.melee_when_close&target.maxR<=5&!debuff.wing_clip.up",
+            line = "wing_clip,if=settings.melee_when_close&target.maxR<=8&!debuff.wing_clip.up",
         },
         {
             before = "hunters_mark",

@@ -1,5 +1,5 @@
 -- tests/Forever/hunter_tweaks_spec.lua: the personal fork's Hunter additions (branch hunter-tweaks), through the real
--- engine on the Beast Mastery Turret pack: Serpent Sting's immunity memory, the melee lines (and no shots) inside 5 yd,
+-- engine on the Beast Mastery Turret pack: Serpent Sting's immunity memory, the melee lines (and no shots) inside 8 yd,
 -- the health limits of Serpent Sting and Hunter's Mark, and Concussive Shot on a target running at us.
 local ld = require("Forever.helpers.load_druid")
 local headless = require("Game.harness.headless")
@@ -153,8 +153,25 @@ describe("Forever Hunter tweaks (personal fork)", function()
         end)
     end)
 
-    describe("melee inside 5 yd", function()
-        it("recommends Raptor Strike or Wing Clip first within 5 yd, and none at range", function()
+    describe("melee inside 8 yd", function()
+        it("counts a 5-8 yd bracket as melee (a big target)", function()
+            -- in game Auto Shot's minimum range adds an 8 yd check; the harness has none, so its answer is set here
+            local lib = H.env.LibStub("LibRangeCheck-3.0")
+            local real = lib.GetRange
+            function lib.GetRange(self, unit, ...)
+                if unit == "target" then
+                    return 5, 8
+                end
+                return real(self, unit, ...)
+            end
+            local close = recsAt(7)
+            lib.GetRange = real
+            assert.is_true(close[1] == "raptor_strike" or close[1] == "wing_clip", tostring(close[1]))
+            assert.is_false(has(close, "multi_shot"), table.concat(close, " "))
+            assert.are.same({}, H.errors)
+        end)
+
+        it("recommends Raptor Strike or Wing Clip first within 8 yd, and none at range", function()
             local close = recsAt(3)
             assert.is_true(close[1] == "raptor_strike" or close[1] == "wing_clip", tostring(close[1]))
             local far = recsAt(25)
@@ -182,8 +199,8 @@ describe("Forever Hunter tweaks (personal fork)", function()
         "concussive_shot",
     }
 
-    describe("no shots inside 5 yd", function()
-        it("withholds every shot but Summon Hawk, Serpent Sting and Hunter's Mark within 5 yd, and none of them at range", function()
+    describe("no shots inside 8 yd", function()
+        it("withholds every shot but Summon Hawk, Serpent Sting and Hunter's Mark within 8 yd, and none of them at range", function()
             local close = recsAt(3)
             for _, key in ipairs(SHOTS) do
                 assert.is_false(has(close, key), key)
@@ -196,7 +213,7 @@ describe("Forever Hunter tweaks (personal fork)", function()
             assert.are.same({}, H.errors)
         end)
 
-        it("keeps them within 5 yd with the setting off", function()
+        it("keeps them within 8 yd with the setting off", function()
             set("melee_when_close", false)
             recsAt(3)
             for _, key in ipairs(SHOTS) do
@@ -206,7 +223,7 @@ describe("Forever Hunter tweaks (personal fork)", function()
         end)
     end)
 
-    it("recommends Disengage and Summon Hawk among the melee abilities within 5 yd", function()
+    it("recommends Disengage and Summon Hawk among the melee abilities within 8 yd", function()
         H.ctl.unitIs.targettarget = "player"
         local close = recsAt(3)
         assert.is_true(has(close, "summon_hawk"), table.concat(close, " "))
@@ -221,7 +238,7 @@ describe("Forever Hunter tweaks (personal fork)", function()
         assert.are.same({}, H.errors)
     end)
 
-    it("withholds Disengage within 5 yd while the target attacks someone else", function()
+    it("withholds Disengage within 8 yd while the target attacks someone else", function()
         H.ctl.unitIs.targettarget = "pet"
         local close = recsAt(3)
         assert.is_false(has(close, "disengage"), table.concat(close, " "))

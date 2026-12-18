@@ -575,10 +575,11 @@ state.healthMax = UnitHealthMax
 -- Forever (gap 13): an on-next-swing strike's own range check answers in range at any distance (probe W PR7), so its
 -- reach is the target's range bracket (RC:GetRange): beyond melee once the bracket's lower bound is at or past
 -- melee range and its upper bound (nil: none) past it; an unknown bracket (nil) never blocks.
+-- hunter-tweaks: an ability's `swingReach` (yards) replaces melee range as the upper bound (the Hunter's Raptor Strike).
 local MELEE_RANGE = 5
-local function beyondMelee()
+local function beyondMelee( ability )
     local minR, maxR = RC:GetRange( "target" )
-    return minR ~= nil and minR >= MELEE_RANGE and ( maxR == nil or maxR > MELEE_RANGE )
+    return minR ~= nil and minR >= MELEE_RANGE and ( maxR == nil or maxR > ( ability.swingReach or MELEE_RANGE ) )
 end
 state.tinsert = table.insert
 state.insert = table.insert
@@ -5746,7 +5747,7 @@ local mt_default_action = {
             return min( 3600, max( 0, state.query_time - ability.lastCast ) )
 
         elseif k == "in_range" then
-            if ability.onNextSwing then return not beyondMelee() end -- gap 13: the client's answer is always yes
+            if ability.onNextSwing then return not beyondMelee( ability ) end -- gap 13: the client's answer is always yes
             -- Forever (audit H10): the facade asks by the known rank's ID; nil (an unknown rank, no range) reads as in range.
             if UnitExists( "target" ) and UnitCanAttack( "player", "target" ) and C_Spell.IsSpellInRange( ability.rangeSpell or ability.id, "target" ) == false then
                 return false
@@ -7699,7 +7700,7 @@ do
             end
         end
 
-        if ability.onNextSwing and beyondMelee() then
+        if ability.onNextSwing and beyondMelee( ability ) then
             return false, "target beyond melee range"
         end
 
