@@ -206,7 +206,7 @@ describe("Forever Hunter tweaks (personal fork)", function()
         end)
     end)
 
-    it("recommends Summon Hawk, else Disengage, after the melee abilities within 5 yd", function()
+    it("recommends Disengage and Summon Hawk among the melee abilities within 5 yd", function()
         local close = recsAt(3)
         assert.is_true(has(close, "summon_hawk"), table.concat(close, " "))
         assert.is_false(has(recsAt(25), "disengage"))
